@@ -1,0 +1,13 @@
+﻿*.env
+*.pem
+id_*
+*.safetensors
+*.pt
+*.npy
+*.sqlite
+*.db
+*.log
+*.tar.gz
+__pycache__/
+node_modules/
+venv/

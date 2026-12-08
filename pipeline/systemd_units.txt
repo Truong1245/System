@@ -1,0 +1,61 @@
+[Unit]
+Description=WhiteSec - lam bu giai thich CodeBERT (aiws-explain GPU), 10 phut/lan
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+TimeoutStartSec=2400
+User=pipeline
+Group=pipeline
+SupplementaryGroups=docker
+WorkingDirectory=/home/pipeline
+Environment=WHITESEC_WORKER_ID=pipeline
+ExecStart=/usr/bin/python3 /home/pipeline/whitesec-infra/pipeline/worker/whitesec_worker.py giai-thich-bu --limit 3
+Nice=5
+NoNewPrivileges=yes
+[Unit]
+Description=WhiteSec - tu doi model dich vu GPU theo LATEST tren Dataset
+After=network-online.target whitesec-gpu.service
+[Service]
+Type=oneshot
+User=pipeline
+ExecStart=/usr/local/bin/whitesec-gpu-autoload
+TimeoutStartSec=1800
+[Unit]
+Description=WhiteSec GPU - cham diem CodeBERT :8090 + giai thich :8091 (1 ban model tren VRAM)
+After=network-online.target nvidia-gridd.service
+Wants=network-online.target
+
+[Service]
+User=pipeline
+Group=pipeline
+WorkingDirectory=/home/pipeline/whitesec-gpu
+EnvironmentFile=/home/pipeline/.config/whitesec/aiws.env
+Environment=AIWS_HOST=127.0.0.1
+Environment=AIWS_GPU_MEM_GB=2
+Environment=AIWS_PREDICT_BATCH=8
+Environment=AIWS_EXPLAIN_MAX_BATCH=8
+Environment=HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 PYTHONUTF8=1 PYTHONDONTWRITEBYTECODE=1
+ExecStart=/home/pipeline/whitesec-gpu/venv/bin/python -u /home/pipeline/whitesec-gpu/app/aiws_gpu_chung.py
+Restart=on-failure
+RestartSec=15
+
+[Install]
+WantedBy=multi-user.target
+[Unit]
+Description=WhiteSec Security Worker (Orchestrator tren SERVER 1 bat khi co job)
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=pipeline
+Group=pipeline
+SupplementaryGroups=docker
+WorkingDirectory=/home/pipeline
+Environment=WHITESEC_WORKER_ID=pipeline
+ExecStart=/usr/bin/python3 /home/pipeline/whitesec-infra/pipeline/worker/whitesec_worker.py
+TimeoutStartSec=4h
+Nice=5
+NoNewPrivileges=yes

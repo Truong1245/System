@@ -1,0 +1,20 @@
+[Unit]
+Description=WhiteSec API - Backend + Status & Results (PostgreSQL tren Dataset)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=server
+Group=server
+WorkingDirectory=/home/server/whitesec-api
+EnvironmentFile=/etc/whitesec/api.env
+ExecStart=/home/server/whitesec-api/.venv/bin/uvicorn main:app --host 127.0.0.1 --port 8000 --workers 1 --proxy-headers --forwarded-allow-ips 127.0.0.1
+Restart=always
+RestartSec=5
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=read-only
+
+[Install]
+WantedBy=multi-user.target

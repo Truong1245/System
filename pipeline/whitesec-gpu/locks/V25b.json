@@ -1,0 +1,107 @@
+{
+  "name": "V25b",
+  "package": "model_V25b",
+  "dataset_version": "v2.8",
+  "epoch": 2,
+  "format": "multilabel_sigmoid",
+  "inference": {
+    "mode": "window",
+    "stride": 0,
+    "overlap": 86,
+    "max_windows": 16,
+    "mem_tokens": 16,
+    "ctx_reserve": 150,
+    "pool": "lse",
+    "lse_r": 5.0,
+    "context": "v25-block (decl+caller, tao_khoi)",
+    "truncation": "V25: than 492-k (k = khoi, 'no context' = 2), buoc than-86, K 16 (K-1 dau + 1 cuoi), nho 16, LSE r=5"
+  },
+  "groups": [
+    "PATH_TRAVERSAL",
+    "XSS",
+    "OS_COMMAND_INJECTION",
+    "SQL_INJECTION",
+    "INSECURE_AUTHENTICATION",
+    "HARDCODED_CREDENTIALS"
+  ],
+  "val_macro_f1": 0.416,
+  "val_false_alarm": 0.0875,
+  "dataset_sha256": {
+    "train": "a611434ed7508a5f173bc1973f64694a1affea7dc7abcbb70ced18d215a29408",
+    "val": "da97ded5d2e3b8a5b736a236bfc5ce5bb695eea47ca06e747de92af8efa2fb7b"
+  },
+  "packed_at": "2026-11-27T14:43:48",
+  "files": {
+    "KHOA_V25.json": "ab8c40d3ba23e4cfe5867df6f62b2029785feb54297dd087bbcc6b278ec864c3",
+    "THRESHOLDS_NOTE.md": "89f4c748b415cc476d4ec5262e827b6fd97cc47cd9d396c8b91a6805a7f5f43f",
+    "checkpoint/config.json": "6b02f00d474b700b0fd04e4f4db396baf6d85d5183280db1946a98bd96563fef",
+    "checkpoint/line_head.pt": "2a201ffea7964e00e31010c329f9e73bfae98371cbc9ce7af1eb70bd2db03f07",
+    "checkpoint/mem0.pt": "550ccd2c095e7eb817bddaf0ebd4d6cde74103fdb73e051b2cfaa148960f91cd",
+    "checkpoint/model.safetensors": "5e5e267b04c16fc156288c68d48d4b706ba34159485e88d5e9fa75ec22bb091f",
+    "checkpoint/tokenizer.json": "ca59632112d18bffd237dbfa1f5b5c35d92b30d0587165e473cea7f763d4ad62",
+    "checkpoint/tokenizer_config.json": "a44dff218f8389ebf50ff57dee7bdbfeba7fb43f4d258c8e352086b172c4f7d0",
+    "context/ctx_val.jsonl": "32d736d52189e52fb7514746f33915669935abf6bf83eb34a5f10ac6366cbf69",
+    "history.json": "fb8d56763a35524f7844de6d78e0af89dc3ae38c97cfe27a040b650b46e8cc87",
+    "line_display.json": "abebbe7fcbb9c6ef2dbc30b554d3f62a55b88dff572d5dfb8b0d794030f382d9",
+    "metrics_val.json": "9cd83fda70741191488bae5a37ae6dc92920b492757dadc10dcbce22e1cdf655",
+    "report_val.md": "4914b83ab7bd2c6c63c5f04f43fdf9e539b34e4645cc5d97d64d46b3e995669c",
+    "run_config.json": "be52438c4f4a567dae390c3a24e1ac03cbcc27abc5f245335954cffb9c6d5a56",
+    "scripts/eval_utils.py": "588e9e20d047b7dec23a7a2ef77f5692c4b9655dce88ba862ce9693fe70f97b1",
+    "scripts/infer_window.py": "d7ed1b38c5d1c25c3c4245154f9b7a87aae98d98636ad6520b96369e06e65a0e",
+    "scripts/localize_lines.py": "a2d481a5c68f610ded1410cbd198dcfc7565a1b955da14dd3fa46c9d327e995c",
+    "scripts/train_codebert_win.py": "520b59d4bbfbb44feb9d6e0b9723651392a4ca72c2931810d803b5b3c05db086",
+    "threshold_np_val.md": "453f7b3bbf10fe9dd74daa0c4d0f9d0a666dfb847362c04e5c590b53a1a2f934",
+    "thresholds.json": "98150c211332a2eb9ab52e0ebf9d48f2b314b23d13b795ff4f79f7f09b417a0f",
+    "thresholds_f1_train.json": "c816ba64c2bf66330e05eeb30ec671dddb6f385d29e29a8d14fa93460d7d2e8b",
+    "thresholds_np_candidates.json": "7980c2cab31908d87f58b4eba72f2f4d0e0c6774409887d4decc296286244489",
+    "val_probs.npy": "3021425dd814632419d044e2722a7f41fde24939e2514e30b7ad45eb024eae42",
+    "V25B.json": "7bae7ebf7ae28d5bd1c64ae8c14e97a614b38fb9a3ed9538f36ca655abb6b0c8"
+  },
+  "model": "V25b",
+  "dataset": "v2.8",
+  "time": "2026-11-26 07:57:59",
+  "train_script_sha256": "520b59d4bbfbb44feb9d6e0b9723651392a4ca72c2931810d803b5b3c05db086",
+  "script_sha256": {
+    "scripts/infer_window.py": "d7ed1b38c5d1c25c3c4245154f9b7a87aae98d98636ad6520b96369e06e65a0e",
+    "scripts/train_codebert_win.py": "520b59d4bbfbb44feb9d6e0b9723651392a4ca72c2931810d803b5b3c05db086",
+    "scripts/eval_utils.py": "588e9e20d047b7dec23a7a2ef77f5692c4b9655dce88ba862ce9693fe70f97b1",
+    "scripts/localize_lines.py": "a2d481a5c68f610ded1410cbd198dcfc7565a1b955da14dd3fa46c9d327e995c"
+  },
+  "thresholds_alpha10": {
+    "PATH_TRAVERSAL": 0.956022,
+    "XSS": 0.930711,
+    "OS_COMMAND_INJECTION": 0.967039,
+    "SQL_INJECTION": 0.965512,
+    "INSECURE_AUTHENTICATION": 0.929951,
+    "HARDCODED_CREDENTIALS": 0.432483
+  },
+  "val_oof_alpha10": {
+    "fa": 0.0948,
+    "fa_after": 0.1324,
+    "fa_other": 0.0683,
+    "recall": 0.2722,
+    "precision": 0.5568,
+    "flags": 176,
+    "rec_PATH": 0.1707,
+    "rec_XSS": 0.0932,
+    "rec_OS": 0.3429,
+    "rec_SQL": 0.3594,
+    "rec_AUTH": 0.4444,
+    "rec_HARD": 0.8261
+  },
+  "line_display": {
+    "method": "head",
+    "alpha": 0.7,
+    "max_n": 5
+  },
+  "khoa_goc_sha256": "ab8c40d3ba23e4cfe5867df6f62b2029785feb54297dd087bbcc6b278ec864c3",
+  "ghi_chu": "V25 = run V26 seed 43, khoa ab8c40d3, da cham test 1 lan (PR-AUC 0.411). scripts/train_codebert_win.py = train_codebert_v25.py (doi ten de khop kiem cua ha tang). Can khoi ngu canh: aiws_infer units --context. | V25b: cung checkpoint V25, nguong HARDCODED alpha5 (co) / alpha10 (weak).",
+  "thresholds_v25b": {
+    "PATH_TRAVERSAL": 0.956022,
+    "XSS": 0.930711,
+    "OS_COMMAND_INJECTION": 0.967039,
+    "SQL_INJECTION": 0.965512,
+    "INSECURE_AUTHENTICATION": 0.929951,
+    "HARDCODED_CREDENTIALS": 0.878119
+  }
+}

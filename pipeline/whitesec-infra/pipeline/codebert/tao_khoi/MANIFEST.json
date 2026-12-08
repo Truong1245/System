@@ -1,0 +1,14 @@
+{
+ "version": "tao-khoi-v25-1",
+ "files": {
+  "tao_khoi.py": "29147960162761beb1bc1e440800d3b60e5e757f3eaed1cee15f29c58590240b",
+  "tokenizer.json": "ca59632112d18bffd237dbfa1f5b5c35d92b30d0587165e473cea7f763d4ad62",
+  "v15_code/ts_parse.py": "07510ffa480c4814675073f8d31e5dd865aa159751d7bd754fff12c9b6d6a571",
+  "v19b_code/luat_ngu_canh.yaml": "7a8d1d6ca9a29eededbc2355c9bde57f62b899701d24f0ab14ebae11badbebac",
+  "v19b_code/ngu_canh_v19b.py": "aad66c97e97337ba5c921bc26dd8962ded86f29c499218180f76f251f9e35fd0",
+  "v19b_code/nguon_v22.py": "b7d10b668bc696aa5a0d8f2489fc86bf442241f948151263ff94b7f732a8951f",
+  "v19b_code/ts_ngu_canh.py": "e524c340de0a7c31c55e7da56112cded698a9ff47e9ae475864cd1a3839efbdd",
+  "v19b_code/v24/ngu_canh_v24.py": "26d4d1d69a11d7dca9621226253a0ae5ccf6123dbefa43b07df5804e68cb46f3",
+  "v19b_code/v25/ngu_canh_v25.py": "5af16d77149f8cb78e85695c3011751559292c867ac831652ebf90d8b3ed7a83"
+ }
+}

@@ -1,0 +1,111 @@
+{
+ "data": "D:\\DATASET\\dataset\\v2.8",
+ "context_dir": "D:\\DATASET\\work\\v26_full\\v29\\18_khoi_v25",
+ "out": "D:\\DATASET\\runs\\V27",
+ "runs_dir": "D:\\DATASET\\runs",
+ "note": "V27: V26-MIL BiGRU+GatedMIL, W=508-k, khong tran, seed 42",
+ "model": "microsoft/codebert-base",
+ "tokenizer": null,
+ "attn_dim": 128,
+ "mil_dropout": 0.1,
+ "grad_windows": 2,
+ "eval_chunk": 16,
+ "epochs": 5,
+ "batch": 2,
+ "grad_accum": 8,
+ "lr": 2e-05,
+ "lr_head": 0.0001,
+ "weight_decay": 0.01,
+ "warmup": 0.06,
+ "patience": 2,
+ "pair_loss": 1.0,
+ "pair_margin": 1.0,
+ "context_dropout": 0.25,
+ "bucket": 50,
+ "keep_epochs": true,
+ "prauc_tie": 0.002,
+ "grad_ckpt": true,
+ "limit_train": 0,
+ "limit_val": 0,
+ "seed": 42,
+ "no_fp16": false,
+ "log_every": 200,
+ "stats_only": false,
+ "version": "V27",
+ "script": "train_v26.py",
+ "sha256": {
+  "train_v26.py": "23c5760f96234f69f96f450998f0ec9ea3f82b211a50c2b217ad4ab265d0d2a2",
+  "model_v26.py": "3f3941273d1fada8c7e1cbc3d7b964846c6927717f7e614b1edc66689823da95",
+  "token_hoa_v26.py": "4a98492f43e95917cc2e6e75ee4d36d8efd744687997a17965f4ec19387b0ee4"
+ },
+ "eval_utils_sha256": "588e9e20d047b7dec23a7a2ef77f5692c4b9655dce88ba862ce9693fe70f97b1",
+ "dataset_sha256": {
+  "train": "a611434ed7508a5f173bc1973f64694a1affea7dc7abcbb70ced18d215a29408",
+  "val": "da97ded5d2e3b8a5b736a236bfc5ce5bb695eea47ca06e747de92af8efa2fb7b"
+ },
+ "context_sha256": {
+  "train": "5c67e3b6ec036ad0d0e37409bb10d38ca7ff2c706c9d6d63a6e62dab9316cdd8",
+  "val": "32d736d52189e52fb7514746f33915669935abf6bf83eb34a5f10ac6366cbf69"
+ },
+ "groups": [
+  "PATH_TRAVERSAL",
+  "XSS",
+  "OS_COMMAND_INJECTION",
+  "SQL_INJECTION",
+  "INSECURE_AUTHENTICATION",
+  "HARDCODED_CREDENTIALS"
+ ],
+ "pos_weight": [
+  46.5083,
+  7.4057,
+  43.7865,
+  25.9561,
+  47.858,
+  27.5681
+ ],
+ "window_stats": {
+  "train": {
+   "functions": 8599,
+   "case2": 3363,
+   "windows": 24820,
+   "N_max": 127,
+   "N_gt2": 2083,
+   "ctx_functions": 3474,
+   "pairs": 1904
+  },
+  "val": {
+   "functions": 1183,
+   "case2": 418,
+   "windows": 2808,
+   "N_max": 112,
+   "N_gt2": 237,
+   "ctx_functions": 555,
+   "pairs": 338
+  }
+ },
+ "layout": "<s> than </s></s> khoi|no context </s>; W=508-k; overlap 86; neo cuoi; train khong tran",
+ "aggregate": "BiGRU 384x2 + Gated Attention MIL (attn 128, dropout 0.1)",
+ "versions": {
+  "python": "3.13.7",
+  "torch": "2.11.0+cu128",
+  "transformers": "5.17.0",
+  "cuda": "12.8"
+ },
+ "threshold_policy": "1 nguong/nhom tau_g = NP toi uu macro-F1 ngoai mau tai T1, bao nham TB <= 25% (np_thresholds_v26_t1.json)",
+ "spec_docs": [
+  "claude/CHOT_TOKENIZATION_V26_MIL.md",
+  "claude/BO_SUNG_DAC_TA_V26_MIL.md"
+ ],
+ "deploy": "V27b",
+ "max_windows": "unlimited",
+ "stride": null,
+ "pool": "gated_attention_mil",
+ "lse_r": null,
+ "win_total": 512,
+ "ctx_reserve": 150,
+ "overlap": 86,
+ "no_context": "no context",
+ "truncation": "V27: n+k+4<=512 -> 1 cua so; nguoc lai than W=508-k, buoc W-86, neo cuoi ham, KHONG gioi han so cua so; BiGRU + Gated Attention MIL",
+ "adapter": "infer-v27b-1",
+ "adapter_note": "V27b = checkpoint/nguong V27; sdpa, attention <s> tu tinh, lo cua so = min(16, 2*batch), clone vector <s> (VRAM khong tang theo so cua so)"
+}

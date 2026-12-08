@@ -1,0 +1,109 @@
+{
+  "version": "5x5-2026-11-28+dongbo+giucao+motloi-fail+V27-1nguong",
+  "levels": [
+    "Critical",
+    "High",
+    "Medium",
+    "Low",
+    "None"
+  ],
+  "semgrep_levels": {
+    "field": "tool_level",
+    "order": [
+      "Critical",
+      "High",
+      "Medium",
+      "Low"
+    ],
+    "default": "Medium",
+    "rule": "class_cvss"
+  },
+  "model_levels": {
+    "severity_by_class": {
+      "SQL_INJECTION": "Critical",
+      "HARDCODED_CREDENTIALS": "Critical",
+      "OS_COMMAND_INJECTION": "High",
+      "PATH_TRAVERSAL": "High",
+      "AUTHENTICATION_WEAKNESS": "High",
+      "XSS": "Medium"
+    },
+    "strong": "keep",
+    "weak": "down_one",
+    "none": "None"
+  },
+  "matrix": {
+    "Critical": {
+      "Critical": "BLOCK",
+      "High": "BLOCK",
+      "Medium": "BLOCK",
+      "Low": "REVIEW",
+      "None": "REVIEW"
+    },
+    "High": {
+      "Critical": "BLOCK",
+      "High": "BLOCK",
+      "Medium": "REVIEW",
+      "Low": "REVIEW",
+      "None": "REVIEW"
+    },
+    "Medium": {
+      "Critical": "BLOCK",
+      "High": "REVIEW",
+      "Medium": "REVIEW",
+      "Low": "INFO",
+      "None": "INFO"
+    },
+    "Low": {
+      "Critical": "REVIEW",
+      "High": "REVIEW",
+      "Medium": "INFO",
+      "Low": "INFO",
+      "None": "INFO"
+    },
+    "None": {
+      "Critical": "REVIEW",
+      "High": "REVIEW",
+      "Medium": "INFO",
+      "Low": "INFO",
+      "None": "PASS"
+    }
+  },
+  "other_class": "OTHER",
+  "not_scored_as": "None",
+  "tool_status": {
+    "one_failed": "FAIL",
+    "both_failed": "FAIL",
+    "degraded_cap": "REVIEW"
+  },
+  "severity_order": [
+    "FAIL",
+    "BLOCK",
+    "REVIEW",
+    "INFO",
+    "PASS"
+  ],
+  "pipeline": {
+    "FAIL": "fail",
+    "BLOCK": "fail",
+    "REVIEW": "hold",
+    "INFO": "pass_with_notes",
+    "PASS": "pass"
+  },
+  "team_overrides": {
+    "enabled": true,
+    "class_strong_min_p": {},
+    "class_cell_overrides": {},
+    "path_max_decision": {
+      "patterns": [
+        "(^|/)tests?/",
+        "(^|/)__tests__/",
+        "(^|/)test_[^/]*\\.py$"
+      ],
+      "max": "INFO",
+      "except_levels": [
+        "Critical",
+        "High"
+      ]
+    }
+  }
+}

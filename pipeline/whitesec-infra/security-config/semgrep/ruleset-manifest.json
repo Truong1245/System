@@ -1,0 +1,198 @@
+{
+  "ruleset": "AI-WhiteSec-CI Semgrep CE ruleset",
+  "ruleset_version": "4.9.0",
+  "ruleset_commit": "24fdba6316397f0ac8742230084dbaf3e3362522",
+  "ruleset_sha256": "a17200d1654cbac0922f4bb6670a2f48598cc5aaf8d78c5aa19e309424083c81",
+  "semgrep_version": "1.181.0",
+  "semgrep_version_pinned": "1.181.0",
+  "taxonomy_version": "0.3.0",
+  "taxonomy_sha256": "a4c49ab274f4156ee32a067cdb4bf6319f324515a2ebe3e42a11f974662f7a46",
+  "generated_at": "2026-12-04T10:18:26+00:00",
+  "python": "3.10.12",
+  "files": {
+    "rules/java/authentication_weakness.yml": "dc59d1e0d0db720a2f3bd57b8edfeee8c39dba2f37da53b6b51a3cc5df6187e9",
+    "rules/java/hardcoded_credentials.yml": "344356d25f8a5c3707a492decdec70f30c368246d4c462e9edeedbf2394388de",
+    "rules/java/os_command_injection.yml": "4a76982a839d0460d33d65d05f8a1c9cc8d527b6ffa167c7750cc6fdd241931c",
+    "rules/java/path_traversal.yml": "781309f72968ab6f8ae308d8341b6c2b50bfc7c9ed3ae14e8698d130072f0b5e",
+    "rules/java/sql_injection.yml": "5c06db8f7b29863442b9f7770236e75f15dc87a076dfbb1accfd4fa59d9360d2",
+    "rules/java/xss.yml": "06afd42665479fe80f9b47f9be8c9067a39956bf5562f8587332cd16890452da",
+    "rules/javascript/authentication_weakness.yml": "a43c4b7eb323b6eead214bf685a230f00167b57b664475f12425afe70f308d71",
+    "rules/javascript/hardcoded_credentials.yml": "48bb2ede40f2cd437ff26a3b99e59d76729d9077d5f0a9d51b509004882a256e",
+    "rules/javascript/os_command_injection.yml": "6287ec71ca21c17b44688086fc5c9f96af3399ba0bddb2dda5752f2474963b01",
+    "rules/javascript/path_traversal.yml": "fd641df18d4c3885a5f5028aea1e2154bd8c54239828cff357a65c0e0ecd5acb",
+    "rules/javascript/sql_injection.yml": "c36125f7779425eca14e8980e310613311ee54814d40ab196cb266da0d4f45e2",
+    "rules/javascript/xss.yml": "dfff9f70f52022cfa092835931e11090143df29eb44ea705ff49dea64fec4594",
+    "rules/php/authentication_weakness.yml": "47bc0a6ecc5822fe6fb354a7af764592c97aba008c14290efe7b8e05582e0038",
+    "rules/php/hardcoded_credentials.yml": "7822768d2b44b1c12798cae2ef0a271ad684c1a5867a430be6a80b3fff8ee5ce",
+    "rules/php/os_command_injection.yml": "69714e417ab733a4d2dcce56e7a322d3a8d2e0d19509b03d25e08f2690f37caf",
+    "rules/php/path_traversal.yml": "6a113378242a6cf65a3bdc74f3344958968dfdb9f6a2d4fd3f95544988acc7d3",
+    "rules/php/sql_injection.yml": "c5e8de4f15a27bd87b425a74c19638cfc553cfb581e23b20e42050b20a4d5642",
+    "rules/php/xss.yml": "2df8f49d3c3b53cc76835c29528c044218e307410dbc5007a0da6c04463b4301",
+    "rules/python/authentication_weakness.yml": "7f7cfd85cd751fa562454707a45d130c749bb8e00e7a312b42e9191d4b436067",
+    "rules/python/hardcoded_credentials.yml": "a47ba660a3376c23bac0752a8f86f3c7a87a576efaa96cfb21c2c1fa03904ce9",
+    "rules/python/os_command_injection.yml": "8f00a0fbd4adbf2d6e1237499496bd2c1a58772bf8b314b441cf56804c90ddd9",
+    "rules/python/path_traversal.yml": "6d65cf19c533a0c6bea7ecc4c4ce99f0089d3e07065d75bf299a2b8c4ebf5c11",
+    "rules/python/sql_injection.yml": "8dd7da6da8e5b3fadecb78aeca1a5271336d5a22f62d8cba51696f55d1b82a94",
+    "rules/python/xss.yml": "63bedaccbb72d2f66c04ea40e7e6bf0fadaecec033257ea74a025ba6a053dc91"
+  },
+  "tests": {
+    "tests/negative/java/authentication_weakness.java": "05e207b94eb0fcad5c8713c9cb849d532bd2b7bc053d981d608a30e4c5059253",
+    "tests/negative/java/hardcoded_credentials.java": "4c58747c4877cd386376b2c90690db88f516aabb840baed9b57fd6ecc5bce090",
+    "tests/negative/java/os_command_injection.java": "9e97d735a3b85d75b720d24c8a64e058883f6279587345c702562dc432f0aa3e",
+    "tests/negative/java/path_traversal.java": "6f999cdfe3a5e38ee6cf831c6b9f7c6ff2d60cf4e78bc768cdf2f52c908e5635",
+    "tests/negative/java/sql_injection.java": "5dc88609b64a4fae2123dd84beb434a251cc6ede29aef791b5fbed7928b0faf2",
+    "tests/negative/java/xss.java": "8e8b48ccb6f78ff3ac9b226d29867fa1c834054b96fe2fd0d5222edc93090d3b",
+    "tests/negative/javascript/authentication_weakness.js": "be34653afcaec0e4a1eef3f1ab23cadf562a0138e92b0321fb6081855587e5db",
+    "tests/negative/javascript/hardcoded_credentials.js": "21d6d29b94d08c20437ae3d7bab4afbe769c2c1116a4ff10a786c4c3cc666d55",
+    "tests/negative/javascript/os_command_injection.js": "dee1f111ff96f89fe1352c751dbe52bbb24d3fef8d072e21c07f32e7e70dfb33",
+    "tests/negative/javascript/path_traversal.js": "aaf1cb031adf6048edc99a1a2d4293ff8d3ecdaf9ca83b871f8a321dc44c56fd",
+    "tests/negative/javascript/sql_injection.js": "2af70aa122e807024174fc93b70507f95f1f7de13c440a534acd69644664c42d",
+    "tests/negative/javascript/xss.js": "1eb25ccdf8ce99639178a3cd6c969c687811585107534da75dc90134751aee3f",
+    "tests/negative/php/authentication_weakness.php": "4a12d192eb0323f67c8900c617f9c6bebb03855935bd83edd9e68bb7ab254b10",
+    "tests/negative/php/hardcoded_credentials.php": "4298a5829d1223c783239e2bdec0eed5ffc2bd4f87394b2c1e954a02ccfc7d6f",
+    "tests/negative/php/os_command_injection.php": "f0c9a017f9020d76584cffabc1af4086573c7745afef14ab1538e00f73b08b6a",
+    "tests/negative/php/path_traversal.php": "bb45deb184ee194e867ddf5b30e8a7f2034b84d7a626245eecabaee71b0b0d98",
+    "tests/negative/php/sql_injection.php": "0928d6212eaab7e175fd4a26c663256343df736806fdfae50e3d6facc4ad7a7a",
+    "tests/negative/php/xss.php": "3f629b15c7f8643673cde5c4381438a8c3be3ca40c97c13b96562fffaf070467",
+    "tests/negative/python/authentication_weakness.py": "f052a7d9be8d915a589c016248f4493002748ae3a2805b4f18c04da9d84c7743",
+    "tests/negative/python/hardcoded_credentials.py": "319c23b7e6cff0c317f5111a2bbc5f17666c989f2fafe27118be8d1a0d4ddf9e",
+    "tests/negative/python/os_command_injection.py": "d0583bef9a693c6348b2df286fe3040c0319a9ac9edeca27e96456d7181e4dec",
+    "tests/negative/python/path_traversal.py": "707d31a250a3d986dfdb7a268ca860640c820651d971437a92e549f2ef193517",
+    "tests/negative/python/sql_injection.py": "8ed3bbadcbda194277906b5d568c8f0062972f9066b51126fafbf6ae8a6a588b",
+    "tests/negative/python/xss.py": "ce24c2b744c8bb8955b9d7fe02e33e8a049056f3914ba618116d54ba43fbcdee",
+    "tests/positive/java/authentication_weakness.java": "00ce457cfe96c52ab83509ba7b15afef7b07c7f53832a8c4cc8394f864073dcb",
+    "tests/positive/java/hardcoded_credentials.java": "4bb29b9dababb14a60d6c80ec0212ca2ce240796e236e758f32a87da4d8b930b",
+    "tests/positive/java/os_command_injection.java": "a421e89cb2603beb0131b4db13a3890b83e416734ce96c5024269a19b6552686",
+    "tests/positive/java/path_traversal.java": "1eedfbd35de3cdbc4114dde7e1914699fea44883a3b03d3f29323315f939545b",
+    "tests/positive/java/sql_injection.java": "54cbacfcbab7cff2588b12aa8e5bbf057cc9f1ffb4a6f1fd9f82d2e6c942238a",
+    "tests/positive/java/xss.java": "2198907fc6c9faf727c2c75d55045f5681867b203f641d7fd18c5d9ecfac9934",
+    "tests/positive/javascript/authentication_weakness.js": "b411d8039f2c429ef158145316cba3ddd3005b261ec2486b705080c917991bfe",
+    "tests/positive/javascript/hardcoded_credentials.js": "c437f2df31e137dd9d4a8dc800238d336cf121911bb70fcddcc687e079ff8562",
+    "tests/positive/javascript/os_command_injection.js": "465879733903162d2ef45c3a10703d49e50288167ee9a67ce773a7dc96e59109",
+    "tests/positive/javascript/path_traversal.js": "3f80973e25c206250943e404ffae77df194e9ea9f9712cbf5ecef1f17d5c4059",
+    "tests/positive/javascript/sql_injection.js": "76a48da5ad1b0869477367457d800c0c94dd94f973142a6a308fc37e8225d519",
+    "tests/positive/javascript/xss.js": "473985052d6cd4aefbc84c6b5654fe6c00d866f23f204e813d4fdd474cf1adb3",
+    "tests/positive/php/authentication_weakness.php": "af471c1bea26b8673ee84a07229407e374c71d17f450a4a8c0f83c5ad5b51fe0",
+    "tests/positive/php/hardcoded_credentials.php": "116d32bb9522deacf73daecbd9a7eaa35788b91e1203d2b41d7bde68f76e9284",
+    "tests/positive/php/os_command_injection.php": "5e95a6aae6a415bee476d6f6b4138c4b2b3a159853b3c0a3cc9579cc5f850e3d",
+    "tests/positive/php/path_traversal.php": "949d7b0e086e79b69d6cad9cdf5b7e6d5ca3c9a5a3093fbea930339b18ab7d97",
+    "tests/positive/php/sql_injection.php": "72acac1fcf69d602a9b84a07ff28ec2802245108e547f9fa95dbad5f097f539c",
+    "tests/positive/php/xss.php": "f47358df69c15c33c5d39adcf3fbb2dd8446ebc10b73d619c1c4543542e13615",
+    "tests/positive/python/authentication_weakness.py": "fb579f186f372719931b385eb640d741fed9f717aa3c8c460673dbd23e6aef5e",
+    "tests/positive/python/hardcoded_credentials.py": "10cbff6c1f00cf09466658080682afa723cdd93634a460df3aac2e83d9c419d5",
+    "tests/positive/python/os_command_injection.py": "aeb62ed9d93592f68588006e838ba749cd98bb545c0294f9ea29b8ad85d69d13",
+    "tests/positive/python/path_traversal.py": "3eca01313f838cf8586ebcada9bf2fa5cf5111c527113473de7778cca7bdbc57",
+    "tests/positive/python/sql_injection.py": "5edb32a9ed2f116b3339a4837a9bebb9ba01114b7980fbba1532baf645d1cdea",
+    "tests/positive/python/xss.py": "12275b13261bfba8ef5edd4ad23b8292ac87a47305126940b55dac02f854c06e"
+  },
+  "registry_snapshot": {},
+  "rule_counts": {
+    "java/authentication_weakness": {
+      "high": 1,
+      "audit": 1
+    },
+    "java/hardcoded_credentials": {
+      "high": 2,
+      "audit": 0
+    },
+    "java/os_command_injection": {
+      "high": 1,
+      "audit": 3
+    },
+    "java/path_traversal": {
+      "high": 1,
+      "audit": 2
+    },
+    "java/sql_injection": {
+      "high": 1,
+      "audit": 2
+    },
+    "java/xss": {
+      "high": 1,
+      "audit": 3
+    },
+    "javascript/authentication_weakness": {
+      "high": 1,
+      "audit": 2
+    },
+    "javascript/hardcoded_credentials": {
+      "high": 2,
+      "audit": 0
+    },
+    "javascript/os_command_injection": {
+      "high": 1,
+      "audit": 2
+    },
+    "javascript/path_traversal": {
+      "high": 1,
+      "audit": 0
+    },
+    "javascript/sql_injection": {
+      "high": 1,
+      "audit": 3
+    },
+    "javascript/xss": {
+      "high": 0,
+      "audit": 4
+    },
+    "php/authentication_weakness": {
+      "high": 0,
+      "audit": 1
+    },
+    "php/hardcoded_credentials": {
+      "high": 0,
+      "audit": 2
+    },
+    "php/os_command_injection": {
+      "high": 1,
+      "audit": 2
+    },
+    "php/path_traversal": {
+      "high": 0,
+      "audit": 1
+    },
+    "php/sql_injection": {
+      "high": 0,
+      "audit": 1
+    },
+    "php/xss": {
+      "high": 1,
+      "audit": 0
+    },
+    "python/authentication_weakness": {
+      "high": 1,
+      "audit": 3
+    },
+    "python/hardcoded_credentials": {
+      "high": 3,
+      "audit": 0
+    },
+    "python/os_command_injection": {
+      "high": 1,
+      "audit": 3
+    },
+    "python/path_traversal": {
+      "high": 1,
+      "audit": 3
+    },
+    "python/sql_injection": {
+      "high": 1,
+      "audit": 3
+    },
+    "python/xss": {
+      "high": 1,
+      "audit": 5
+    }
+  },
+  "check_problems": 0,
+  "check_warnings": 11,
+  "tier_exceptions": [
+    "team.js.xss-taint",
+    "team.php.path-taint",
+    "team.path-request-taint",
+    "team.py.xss-taint"
+  ],
+  "tests_passed": 278,
+  "tests_total": 278,
+  "regression_passed": true
+}

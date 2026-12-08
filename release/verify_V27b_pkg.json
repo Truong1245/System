@@ -1,0 +1,53 @@
+{
+ "adapter": "infer-v27b-1",
+ "pkg": "D:\\DATASET\\work\\v26_full\\release\\V27b_infra\\model_V27b",
+ "torch": "2.11.0+cu128",
+ "transformers": "5.17.0",
+ "attn": "sdpa",
+ "val_batch8": {
+  "lo": 16,
+  "max_abs": 0.0,
+  "flips": 0,
+  "cells": 7098,
+  "s": 27.9
+ },
+ "val_batch4": {
+  "lo": 8,
+  "max_abs": 0.004959598183631897,
+  "flips": 1,
+  "cells": 7098,
+  "s": 26.8
+ },
+ "chunk_reduced": {
+  "flips_lo16_lo8": 1,
+  "flips_lo16_lo4_sub": 0,
+  "max_abs_lo16_lo4_sub": 0.0001163482666015625,
+  "n_sub": 200
+ },
+ "lines": {
+  "n": 50,
+  "max_abs": 1.7881393432617188e-07,
+  "region_same_eager": 50,
+  "hints_same": 20,
+  "hints_n": 20
+ },
+ "vram": {
+  "cap_gb": 1.5,
+  "gpu_total_mb": 4096,
+  "peak_mb": {
+   "dai_nhat_val|batch8": 760,
+   "dai_nhat_val|batch4": 628,
+   "dai_nhat_val|batch2": 562,
+   "tong_hop_224_cua_so|batch8": 760,
+   "tong_hop_224_cua_so|batch4": 628,
+   "tong_hop_224_cua_so|batch2": 562,
+   "V27_cu_eager|dai_nhat_val|lo16": "OOM"
+  }
+ },
+ "pass": {
+  "1_val": true,
+  "2_lines": true,
+  "3_vram": true,
+  "4_chunk": true
+ }
+}

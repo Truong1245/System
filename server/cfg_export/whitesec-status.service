@@ -1,0 +1,21 @@
+[Unit]
+Description=WhiteSec Status & Results API (CHI DOC, role whitesec_status) - GET cua dashboard
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=server
+Group=server
+WorkingDirectory=/home/server/whitesec-api
+EnvironmentFile=/etc/whitesec/status.env
+ExecStart=/home/server/whitesec-api/.venv/bin/uvicorn main:app --host 127.0.0.1 --port 8001 --workers 1 --proxy-headers --forwarded-allow-ips 127.0.0.1
+Restart=always
+RestartSec=5
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=read-only
+
+[Install]
+WantedBy=multi-user.target
+

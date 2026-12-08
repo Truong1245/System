@@ -1,0 +1,79 @@
+{
+ "name": "V27b",
+ "package": "model_V27b",
+ "dataset_version": "v2.8",
+ "epoch": 2,
+ "format": "multilabel_sigmoid",
+ "inference": {
+  "mode": "window",
+  "stride": null,
+  "overlap": 86,
+  "max_windows": "unlimited",
+  "ctx_reserve": 150,
+  "pool": "gated_attention_mil",
+  "lse_r": null,
+  "context": "v25-block (decl+caller, tao_khoi)",
+  "truncation": "V27: n+k+4<=512 -> 1 cua so; nguoc lai than W=508-k, buoc W-86, neo cuoi ham, KHONG gioi han so cua so; BiGRU + Gated Attention MIL"
+ },
+ "groups": [
+  "PATH_TRAVERSAL",
+  "XSS",
+  "OS_COMMAND_INJECTION",
+  "SQL_INJECTION",
+  "INSECURE_AUTHENTICATION",
+  "HARDCODED_CREDENTIALS"
+ ],
+ "val_macro_f1": 0.501,
+ "val_false_alarm": 0.2041,
+ "dataset_sha256": {
+  "train": "a611434ed7508a5f173bc1973f64694a1affea7dc7abcbb70ced18d215a29408",
+  "val": "da97ded5d2e3b8a5b736a236bfc5ce5bb695eea47ca06e747de92af8efa2fb7b"
+ },
+ "packed_at": "2026-12-08T04:00:19",
+ "files": {
+  "eval_test_v26.md": "cd24ad0ecd28d91ff4a8a303e1b73b22a896d70717513a71d814e0ba1d1c54eb",
+  "line_display.json": "2ae447be01005861d87476eb6af8ee251c361ba1a0ffa04aeeaf31292adba05a",
+  "metrics_val.json": "136bc80d174989c4ec77fd43563e982b9ed4544367a28a6aafb0ed1ef003a0e2",
+  "np_thresholds_v26_t1.json": "93b99bcac05e134a0137675230df6e0b95bb7723af40967162478e891f23b153",
+  "run_config.json": "4d854ce21691b8a6a5e3337dd8ea5e5a2550cbca657e3d0947a955231dff7a0d",
+  "run_config_train.json": "6c851e5592cca16b3d8698298d0a97073670775fc92b9b3ac1a637d8ddc6f305",
+  "thresholds.json": "f5d0bb3667b58fd39dfb2fcf370bb899c057ed030f7fc06dcdb8c96c75e4d7ba",
+  "val_probs.npy": "9428676044bd1a1d2e5716b3c451668ba194583ffae05041c5d635c03ad7ca55",
+  "checkpoint/config.json": "2c2591f0fb70d2a3ad05e26818db173bec40906c3c01a221fcc42e9e6d92073a",
+  "checkpoint/mil_head.json": "ee05371e43237542097eac55927bde522ce1782bb6651782e3bc2bdd31e5402d",
+  "checkpoint/mil_head.pt": "4fe52340f15f7b1d2b461668e4608a60c1fc5bf95133531c9f180a4a5f46e24b",
+  "checkpoint/model.safetensors": "f7d7cf92224b92216db12c49761dd518eefcc6035aa5399e20ed88e7565808db",
+  "checkpoint/tokenizer.json": "ca59632112d18bffd237dbfa1f5b5c35d92b30d0587165e473cea7f763d4ad62",
+  "checkpoint/tokenizer_config.json": "2f2141028bec1009d3cbce417eb92e8a9019a2e568e309db3991cae3d20a3d22",
+  "context/ctx_val.jsonl": "32d736d52189e52fb7514746f33915669935abf6bf83eb34a5f10ac6366cbf69",
+  "scripts/eval_utils.py": "e10a5956663beb6397f3ba98385fb476a19619d71aecc276f7c34f333ad9cb92",
+  "scripts/infer_window.py": "ec122ad44e2e751b9440b6c5108f12466fd51eba9e7597115f0a3bc961560670",
+  "scripts/localize_lines.py": "cd997d9adc3c15eae4dd669a34be9683dc7b56427be3c3604a4dec2c06e0c6fc",
+  "scripts/tokenize_v26.py": "4a98492f43e95917cc2e6e75ee4d36d8efd744687997a17965f4ec19387b0ee4",
+  "scripts/train_codebert_win.py": "3f3941273d1fada8c7e1cbc3d7b964846c6927717f7e614b1edc66689823da95",
+  "KHOA_V27b.json": "07353ef3ecda327fe5a29960396600bfa91467d489b50a4a03cfd1a8c313bfec"
+ },
+ "model": "V27b",
+ "dataset": "v2.8",
+ "script_sha256": {
+  "scripts/infer_window.py": "ec122ad44e2e751b9440b6c5108f12466fd51eba9e7597115f0a3bc961560670",
+  "scripts/localize_lines.py": "cd997d9adc3c15eae4dd669a34be9683dc7b56427be3c3604a4dec2c06e0c6fc",
+  "scripts/train_codebert_win.py": "3f3941273d1fada8c7e1cbc3d7b964846c6927717f7e614b1edc66689823da95",
+  "scripts/eval_utils.py": "e10a5956663beb6397f3ba98385fb476a19619d71aecc276f7c34f333ad9cb92",
+  "scripts/tokenize_v26.py": "4a98492f43e95917cc2e6e75ee4d36d8efd744687997a17965f4ec19387b0ee4"
+ },
+ "thresholds": {
+  "PATH_TRAVERSAL": 0.6157015562057495,
+  "XSS": 0.6965046525001526,
+  "OS_COMMAND_INJECTION": 0.9064018130302429,
+  "SQL_INJECTION": 0.904848575592041,
+  "INSECURE_AUTHENTICATION": 0.8311070203781128,
+  "HARDCODED_CREDENTIALS": 0.976222574710846
+ },
+ "line_display": {
+  "method": "alpha_attention",
+  "region_lines": 5
+ },
+ "khoa_goc_sha256": "07353ef3ecda327fe5a29960396600bfa91467d489b50a4a03cfd1a8c313bfec",
+ "ghi_chu": "V27b = checkpoint + nguong T1 cua V27 (test 07/12: macro-F1 0.453), 1 nguong/nhom, khong luot 2, vung 5 dong. Sua bo dieu hop chong OOM GPU 2 GB (infer-v27b-1): sdpa, attention <s> tu tinh, lo cua so = min(16, 2*batch), clone vector <s>. Xac suat val khop V27 tuyet doi."
+}

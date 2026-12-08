@@ -1,0 +1,117 @@
+# WhiteSec dashboard - HTTPS (cap nhat boi bat_https.sh). Ban cu: whitesec.bak-<thoi diem>
+
+server {   # HTTP: chi giu /api/ cho script noi bo + GitLab CI; trinh duyet -> https
+    listen 80 default_server;
+    listen [::]:80 default_server;
+    server_name _;
+    client_max_body_size 520m;
+    location /api/ci/ { return 404; }
+    location = /_ws_auth {   # v2.26 kiem tra dang nhap (noi bo)
+        internal;
+        proxy_pass http://127.0.0.1:8000/api/auth/check;
+        proxy_pass_request_body off;
+        proxy_set_header Content-Length "";
+        proxy_set_header Cookie $http_cookie;
+        proxy_set_header X-Original-URI $request_uri;
+        proxy_set_header X-Original-Method $request_method;
+    }
+    location ^~ /api/auth/ { proxy_pass http://127.0.0.1:8000; proxy_set_header Host $host; proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for; proxy_set_header X-Forwarded-Proto $scheme; }   # 25/11: dang nhap luon qua API chinh :8000
+    location ^~ /api/promote/ {   # 28/11c: Co che A -> whitesec-api :8000
+        include /etc/nginx/snippets/whitesec-auth.conf;   # v2.26
+       
+        proxy_pass http://127.0.0.1:8000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 600s;
+        proxy_send_timeout 600s;
+    }
+    location ^~ /api/onboard/ {   # 28/11f: Dua du an len GitLab CI -> whitesec-api :8000
+        include /etc/nginx/snippets/whitesec-auth.conf;   # v2.26
+       
+        proxy_pass http://127.0.0.1:8000;
+        client_max_body_size 64m;
+        proxy_read_timeout 300s;
+        proxy_send_timeout 300s;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+        location /api/ {
+        include /etc/nginx/snippets/whitesec-auth.conf;   # v2.26
+       
+        proxy_pass http://$ws_api;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 600s;
+        proxy_send_timeout 600s;
+    }
+    location = /whitesec-ca.crt { alias /var/www/whitesec-ca/whitesec-ca.crt; default_type application/x-x509-ca-cert; }
+    location / { return 301 https://$host$request_uri; }
+}
+
+server {   # HTTPS
+    listen 443 ssl default_server;
+    listen [::]:443 ssl default_server;
+    http2 on;
+    server_name _;
+    ssl_certificate     /etc/whitesec/tls-dashboard/dashboard.crt;
+    ssl_certificate_key /etc/whitesec/tls-dashboard/dashboard.key;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_prefer_server_ciphers off;
+    ssl_session_cache shared:WS_SSL:10m;
+    ssl_session_timeout 1d;
+    add_header X-Content-Type-Options nosniff always;
+    add_header X-Frame-Options DENY always;
+    add_header Referrer-Policy same-origin always;
+
+    root /var/www/whitesec-dashboard;
+    index index.html;
+    client_max_body_size 520m;
+
+    location /api/ci/ { return 404; }
+    location = /_ws_auth {   # v2.26 kiem tra dang nhap (noi bo)
+        internal;
+        proxy_pass http://127.0.0.1:8000/api/auth/check;
+        proxy_pass_request_body off;
+        proxy_set_header Content-Length "";
+        proxy_set_header Cookie $http_cookie;
+        proxy_set_header X-Original-URI $request_uri;
+        proxy_set_header X-Original-Method $request_method;
+    }
+    location ^~ /api/auth/ { proxy_pass http://127.0.0.1:8000; proxy_set_header Host $host; proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for; proxy_set_header X-Forwarded-Proto $scheme; }   # 25/11: dang nhap luon qua API chinh :8000
+    location ^~ /api/promote/ {   # 28/11c: Co che A -> whitesec-api :8000
+        include /etc/nginx/snippets/whitesec-auth.conf;   # v2.26
+       
+        proxy_pass http://127.0.0.1:8000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_read_timeout 600s;
+        proxy_send_timeout 600s;
+    }
+    location ^~ /api/onboard/ {   # 28/11f: Dua du an len GitLab CI -> whitesec-api :8000
+        include /etc/nginx/snippets/whitesec-auth.conf;   # v2.26
+       
+        proxy_pass http://127.0.0.1:8000;
+        client_max_body_size 64m;
+        proxy_read_timeout 300s;
+        proxy_send_timeout 300s;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto https;
+    }
+        location /api/ {
+        include /etc/nginx/snippets/whitesec-auth.conf;   # v2.26
+       
+        proxy_pass http://$ws_api;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_read_timeout 600s;
+        proxy_send_timeout 600s;
+    }
+    location = /whitesec-ca.crt { alias /var/www/whitesec-ca/whitesec-ca.crt; default_type application/x-x509-ca-cert; }
+    location / { try_files $uri $uri/ /index.html; }
+}

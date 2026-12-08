@@ -1,0 +1,16 @@
+# Bi mat va moi truong - KHONG dua len Git
+*.env
+.env*
+*token*
+!**/*token*.md
+*.pem
+id_*
+.pgpass
+.venv/
+__pycache__/
+node_modules/
+dist/
+*.log
+reports/
+models/
+checkpoints/

@@ -1,0 +1,26 @@
+# Cong xem dashboard cho nguoi ngoai: can mat khau, chi doc - NGOAI LE: cho gui ZIP (12/11).
+server {
+  listen 127.0.0.1:8081;
+  client_max_body_size 520m;
+  proxy_read_timeout 600s;
+  proxy_send_timeout 600s;
+  listen 192.168.12.200:8081;
+  auth_basic "WhiteSec dashboard";
+  auth_basic_user_file /etc/nginx/whitesec-share.htpasswd;
+  root /var/www/whitesec-dashboard;
+  index index.html;
+  location /api/ci/ { return 404; }
+  # Ngoai le (12/11): cho phep GUI MA qua cong share, van can mat khau
+  location = /api/scan-requests/zip {
+    proxy_set_header Authorization "";
+    proxy_set_header Host $host;
+    proxy_pass http://$ws_api;
+  }
+  location /api/ {
+    limit_except GET { deny all; }
+    proxy_set_header Authorization "";
+    proxy_set_header Host $host;
+    proxy_pass http://$ws_api;
+  }
+  location / { try_files $uri /index.html; }
+}

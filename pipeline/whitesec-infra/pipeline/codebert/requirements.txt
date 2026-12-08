@@ -1,0 +1,16 @@
+# torch cai rieng theo may:
+#   CPU : pip install torch==2.14.1 --index-url https://download.pytorch.org/whl/cpu
+#   GPU : pip install torch==2.14.1 --index-url https://download.pytorch.org/whl/cu121
+# (checkpoint C03 duoc train voi torch 2.11.0+cu128 / transformers 5.20.0; doc duoc bang torch >= 2.4)
+transformers==5.20.0
+tokenizers==0.23.3
+safetensors==0.8.0
+huggingface_hub==2.2.0
+# v2.6: tach ham giong luc tao dataset_model (provenance.md: lizard 1.24.x)
+lizard==1.24.2
+# v25: khoi ngu canh (dung ban da dung khi dung khoi train/val/test)
+tree-sitter==0.26.1
+tree-sitter-python==0.25.0
+tree-sitter-java==0.23.5
+tree-sitter-javascript==0.25.0
+tree-sitter-php==0.25.1

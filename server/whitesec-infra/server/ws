@@ -1,0 +1,14 @@
+#!/bin/bash
+# Server gui lenh sang may con (quyen day du cua tai khoan, khong co sudo tu dong):
+#   ws pipeline "lenh"   ws dataset "lenh"   ws all "lenh"
+set -u
+t="${1:-}"; shift || true
+[ -n "$t" ] && [ $# -gt 0 ] || { echo 'Cach dung: ws pipeline|dataset|all "lenh"'; exit 1; }
+case "$t" in
+  all) hosts="pipeline dataset" ;;
+  pipeline|dataset) hosts="$t" ;;
+  *) echo "May khong hop le: $t"; exit 1 ;;
+esac
+rc=0
+for h in $hosts; do echo "===== $h ====="; ssh -o BatchMode=yes "$h" "$@" || rc=$?; done
+exit $rc

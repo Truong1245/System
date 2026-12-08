@@ -1,0 +1,238 @@
+# Luật ngữ cảnh V21 (V19B mode="rules") – CHỈ để CHỌN / XẾP hàm con và câu lệnh khi cắt đoạn ngữ cảnh.
+# Không sinh điểm, không báo lỗi, không đưa tên luật vào khối. Danh sách do nhóm tự soạn từ tài liệu API của từng
+# ngôn ngữ, KHÔNG lấy từ ruleset Semgrep. Bộ trích không đọc nhãn -> áp CHUNG mọi nhóm (hợp của 6 nhóm).
+# So khớp theo TÊN lời gọi (tên ngắn, như ts_ngu_canh.Call.name), phân biệt hoa thường.
+version: luat-2026-11-22
+langs:
+  Python:
+    sink:
+      - execute          # SQL (DB-API)
+      - executemany
+      - executescript
+      - raw              # Django ORM raw SQL
+      - extra
+      - text             # SQLAlchemy text()
+      - system           # OS
+      - popen
+      - Popen
+      - call
+      - run
+      - check_call
+      - check_output
+      - getoutput
+      - getstatusoutput
+      - execv
+      - execve
+      - execvp
+      - spawnl
+      - spawnv
+      - open             # PATH
+      - send_file
+      - send_from_directory
+      - remove
+      - unlink
+      - rmtree
+      - rename
+      - extract
+      - extractall
+      - FileResponse
+      - render_template_string   # XSS
+      - Markup
+      - mark_safe
+      - HttpResponse
+      - make_response
+      - check_password   # AUTH
+      - authenticate
+      - login
+      - set_password
+      - hashpw
+      - checkpw
+      - md5
+      - sha1
+      - decode           # jwt.decode
+      - connect          # HARD (thông tin đăng nhập truyền vào kết nối)
+    source:
+      - input
+      - get_json
+      - getlist
+      - getenv
+      - urlopen
+      - recv
+    sanitizer:
+      - escape
+      - quote
+      - clean
+      - secure_filename
+      - realpath
+      - abspath
+      - normpath
+      - basename
+      - compare_digest
+      - mogrify
+  Java:
+    sink:
+      - executeQuery     # SQL
+      - executeUpdate
+      - execute
+      - addBatch
+      - createQuery
+      - createNativeQuery
+      - queryForObject
+      - queryForList
+      - prepareStatement
+      - exec             # OS (Runtime.exec)
+      - ProcessBuilder
+      - start
+      - File             # PATH
+      - FileInputStream
+      - FileOutputStream
+      - FileReader
+      - FileWriter
+      - newInputStream
+      - newOutputStream
+      - readAllBytes
+      - transferTo
+      - delete
+      - println          # XSS (response writer)
+      - print
+      - write
+      - getWriter
+      - authenticate     # AUTH
+      - login
+      - checkPassword
+      - matches
+      - getConnection    # HARD (DriverManager.getConnection(url, user, pass))
+      - SecretKeySpec
+    source:
+      - getParameter
+      - getParameterValues
+      - getHeader
+      - getCookies
+      - getQueryString
+      - getInputStream
+      - getReader
+      - readLine
+      - getPathInfo
+      - getRequestURI
+    sanitizer:
+      - escapeHtml
+      - escapeHtml4
+      - encodeForHTML
+      - encodeForSQL
+      - setString
+      - setInt
+      - normalize
+      - getCanonicalPath
+      - getCanonicalFile
+  JavaScript:
+    sink:
+      - query            # SQL
+      - execute
+      - raw
+      - exec             # OS
+      - execSync
+      - spawn
+      - spawnSync
+      - execFile
+      - execFileSync
+      - fork
+      - readFile         # PATH
+      - readFileSync
+      - writeFile
+      - writeFileSync
+      - createReadStream
+      - createWriteStream
+      - sendFile
+      - unlink
+      - unlinkSync
+      - readdir
+      - write            # XSS (document.write)
+      - writeln
+      - html             # jQuery .html()
+      - insertAdjacentHTML
+      - send
+      - render
+      - append
+      - compare          # AUTH (bcrypt.compare)
+      - verify           # jwt.verify
+      - sign
+      - authenticate
+      - login
+      - createHash
+      - createConnection # HARD
+    source:
+      - getItem
+      - prompt
+      - getElementById
+      - querySelector
+      - param
+    sanitizer:
+      - escape
+      - escapeHtml
+      - encodeURIComponent
+      - sanitize
+      - xss
+      - normalize
+      - basename
+  PHP:
+    sink:
+      - query            # SQL
+      - mysql_query
+      - mysqli_query
+      - pg_query
+      - sqlsrv_query
+      - db_query
+      - exec
+      - execute
+      - system           # OS
+      - shell_exec
+      - passthru
+      - popen
+      - proc_open
+      - pcntl_exec
+      - fopen            # PATH
+      - file_get_contents
+      - file_put_contents
+      - readfile
+      - unlink
+      - file
+      - opendir
+      - scandir
+      - move_uploaded_file
+      - copy
+      - rename
+      - mkdir
+      - printf           # XSS (echo/print là cấu trúc ngôn ngữ, không phải lời gọi)
+      - print_r
+      - vprintf
+      - password_verify  # AUTH
+      - md5
+      - sha1
+      - crypt
+      - hash
+      - setcookie
+      - mysqli_connect   # HARD
+      - mysql_connect
+      - ldap_bind
+    source:
+      - filter_input
+      - getenv
+      - fgets
+      - stream_get_contents
+    sanitizer:
+      - htmlspecialchars
+      - htmlentities
+      - strip_tags
+      - escapeshellarg
+      - escapeshellcmd
+      - mysqli_real_escape_string
+      - real_escape_string
+      - addslashes
+      - intval
+      - basename
+      - realpath
+      - filter_var
+      - bindParam
+      - bindValue
+      - quote
+      - session_regenerate_id

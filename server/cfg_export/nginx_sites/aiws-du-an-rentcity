@@ -1,0 +1,9 @@
+# 28/11f: du an rentcity (Dua len GitLab CI tu Dashboard) - staging 8117, production 8118. Chi nghe tren IP WireGuard.
+server {
+    listen 192.168.12.200:8117;
+    location / { proxy_pass http://192.168.12.201:8117; proxy_set_header Host $host; proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for; }
+}
+server {
+    listen 192.168.12.200:8118;
+    location / { proxy_pass http://192.168.12.201:8118; proxy_set_header Host $host; proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for; }
+}

@@ -1,0 +1,11 @@
+{
+  "job_id": "demo-001",
+  "units": [
+    {"id": "app/net.py::ping", "file": "app/net.py", "function": "ping", "language": "Python",
+     "code": "def ping(host):\n    import os\n    os.system('ping -c 1 ' + host)\n"},
+    {"id": "src/UserDao.java::find", "file": "src/UserDao.java", "function": "find", "language": "Java",
+     "code": "public User find(String id) {\n  return jdbc.query(\"SELECT * FROM users WHERE id='\" + id + \"'\", mapper);\n}\n"},
+    {"id": "web/view.php::show", "file": "web/view.php", "function": "show", "language": "PHP",
+     "code": "function show() {\n  echo htmlspecialchars($_GET['q'], ENT_QUOTES);\n}\n"}
+  ]
+}

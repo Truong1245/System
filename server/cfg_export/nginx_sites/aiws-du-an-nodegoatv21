@@ -1,0 +1,9 @@
+# 28/11f: du an nodegoatv21 (Dua len GitLab CI tu Dashboard) - staging 8119, production 8120. Chi nghe tren IP WireGuard.
+server {
+    listen 192.168.12.200:8119;
+    location / { proxy_pass http://192.168.12.201:8119; proxy_set_header Host $host; proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for; }
+}
+server {
+    listen 192.168.12.200:8120;
+    location / { proxy_pass http://192.168.12.201:8120; proxy_set_header Host $host; proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for; }
+}

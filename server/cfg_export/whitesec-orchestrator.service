@@ -1,0 +1,16 @@
+[Unit]
+Description=WhiteSec Scan Job Orchestrator - dua job sang Security Worker (SERVER 3)
+After=network-online.target whitesec-api.service
+Wants=network-online.target
+
+[Service]
+User=server
+WorkingDirectory=/home/server/whitesec-orchestrator
+EnvironmentFile=/etc/whitesec/api.env
+ExecStart=/home/server/whitesec-api/.venv/bin/python /home/server/whitesec-api/whitesec_orchestrator.py
+Restart=always
+RestartSec=10
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=multi-user.target

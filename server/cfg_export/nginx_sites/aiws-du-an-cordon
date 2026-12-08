@@ -1,0 +1,9 @@
+# 28/11f: du an cordon (Dua len GitLab CI tu Dashboard) - staging 8115, production 8116. Chi nghe tren IP WireGuard.
+server {
+    listen 192.168.12.200:8115;
+    location / { proxy_pass http://192.168.12.201:8115; proxy_set_header Host $host; proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for; }
+}
+server {
+    listen 192.168.12.200:8116;
+    location / { proxy_pass http://192.168.12.201:8116; proxy_set_header Host $host; proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for; }
+}

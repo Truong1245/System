@@ -1,0 +1,79 @@
+{
+ "name": "V27",
+ "package": "model_V27",
+ "dataset_version": "v2.8",
+ "epoch": 2,
+ "format": "multilabel_sigmoid",
+ "inference": {
+  "mode": "window",
+  "stride": null,
+  "overlap": 86,
+  "max_windows": "unlimited",
+  "ctx_reserve": 150,
+  "pool": "gated_attention_mil",
+  "lse_r": null,
+  "context": "v25-block (decl+caller, tao_khoi)",
+  "truncation": "V27: n+k+4<=512 -> 1 cua so; nguoc lai than W=508-k, buoc W-86, neo cuoi ham, KHONG gioi han so cua so; BiGRU + Gated Attention MIL"
+ },
+ "groups": [
+  "PATH_TRAVERSAL",
+  "XSS",
+  "OS_COMMAND_INJECTION",
+  "SQL_INJECTION",
+  "INSECURE_AUTHENTICATION",
+  "HARDCODED_CREDENTIALS"
+ ],
+ "val_macro_f1": 0.501,
+ "val_false_alarm": 0.2041,
+ "dataset_sha256": {
+  "train": "a611434ed7508a5f173bc1973f64694a1affea7dc7abcbb70ced18d215a29408",
+  "val": "da97ded5d2e3b8a5b736a236bfc5ce5bb695eea47ca06e747de92af8efa2fb7b"
+ },
+ "packed_at": "2026-12-07T14:05:50",
+ "files": {
+  "eval_test_v26.md": "cd24ad0ecd28d91ff4a8a303e1b73b22a896d70717513a71d814e0ba1d1c54eb",
+  "line_display.json": "2ae447be01005861d87476eb6af8ee251c361ba1a0ffa04aeeaf31292adba05a",
+  "metrics_val.json": "136bc80d174989c4ec77fd43563e982b9ed4544367a28a6aafb0ed1ef003a0e2",
+  "np_thresholds_v26_t1.json": "93b99bcac05e134a0137675230df6e0b95bb7723af40967162478e891f23b153",
+  "run_config.json": "bcc817c2591d05346a12cb14b37665faa0c8541898748de87b20d12908a8d7cc",
+  "run_config_train.json": "6c851e5592cca16b3d8698298d0a97073670775fc92b9b3ac1a637d8ddc6f305",
+  "thresholds.json": "f5d0bb3667b58fd39dfb2fcf370bb899c057ed030f7fc06dcdb8c96c75e4d7ba",
+  "val_probs.npy": "9428676044bd1a1d2e5716b3c451668ba194583ffae05041c5d635c03ad7ca55",
+  "checkpoint/config.json": "2c2591f0fb70d2a3ad05e26818db173bec40906c3c01a221fcc42e9e6d92073a",
+  "checkpoint/mil_head.json": "ee05371e43237542097eac55927bde522ce1782bb6651782e3bc2bdd31e5402d",
+  "checkpoint/mil_head.pt": "4fe52340f15f7b1d2b461668e4608a60c1fc5bf95133531c9f180a4a5f46e24b",
+  "checkpoint/model.safetensors": "f7d7cf92224b92216db12c49761dd518eefcc6035aa5399e20ed88e7565808db",
+  "checkpoint/tokenizer.json": "ca59632112d18bffd237dbfa1f5b5c35d92b30d0587165e473cea7f763d4ad62",
+  "checkpoint/tokenizer_config.json": "2f2141028bec1009d3cbce417eb92e8a9019a2e568e309db3991cae3d20a3d22",
+  "context/ctx_val.jsonl": "32d736d52189e52fb7514746f33915669935abf6bf83eb34a5f10ac6366cbf69",
+  "scripts/eval_utils.py": "e10a5956663beb6397f3ba98385fb476a19619d71aecc276f7c34f333ad9cb92",
+  "scripts/infer_window.py": "06cc5e0a85b1ed0f5390faba1fd8c028f3adbc71647ced147d5de76f982d362a",
+  "scripts/localize_lines.py": "2d8dd6275a27e4ae0f21b62abcc661372586a61ba99c0e67fd193e4a02d15c6c",
+  "scripts/tokenize_v26.py": "4a98492f43e95917cc2e6e75ee4d36d8efd744687997a17965f4ec19387b0ee4",
+  "scripts/train_codebert_win.py": "3f3941273d1fada8c7e1cbc3d7b964846c6927717f7e614b1edc66689823da95",
+  "KHOA_V27.json": "cfb581e2c931e6db72ce65e13aec609b806c44229494882182bdbbb2c6ae5361"
+ },
+ "model": "V27",
+ "dataset": "v2.8",
+ "script_sha256": {
+  "scripts/infer_window.py": "06cc5e0a85b1ed0f5390faba1fd8c028f3adbc71647ced147d5de76f982d362a",
+  "scripts/train_codebert_win.py": "3f3941273d1fada8c7e1cbc3d7b964846c6927717f7e614b1edc66689823da95",
+  "scripts/eval_utils.py": "e10a5956663beb6397f3ba98385fb476a19619d71aecc276f7c34f333ad9cb92",
+  "scripts/localize_lines.py": "2d8dd6275a27e4ae0f21b62abcc661372586a61ba99c0e67fd193e4a02d15c6c",
+  "scripts/tokenize_v26.py": "4a98492f43e95917cc2e6e75ee4d36d8efd744687997a17965f4ec19387b0ee4"
+ },
+ "thresholds": {
+  "PATH_TRAVERSAL": 0.6157015562057495,
+  "XSS": 0.6965046525001526,
+  "OS_COMMAND_INJECTION": 0.9064018130302429,
+  "SQL_INJECTION": 0.904848575592041,
+  "INSECURE_AUTHENTICATION": 0.8311070203781128,
+  "HARDCODED_CREDENTIALS": 0.976222574710846
+ },
+ "line_display": {
+  "method": "alpha_attention",
+  "region_lines": 5
+ },
+ "khoa_goc_sha256": "cfb581e2c931e6db72ce65e13aec609b806c44229494882182bdbbb2c6ae5361",
+ "ghi_chu": "V27 = CodeBERT + BiGRU + Gated Attention MIL (run V27 seed 42), 1 nguong/nhom tau_g, khong luot 2, doc khong gioi han cua so. train_codebert_win.py = model_v26.py doi ten de khop 3 script ha tang khoa sha. Test cham 1 lan 07/12/2026: macro-F1 0.453. Can khoi ngu canh: aiws_infer units --context."
+}

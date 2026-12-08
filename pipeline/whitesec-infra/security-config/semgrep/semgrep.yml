@@ -1,0 +1,2278 @@
+# AI-WhiteSec-CI Semgrep ruleset v4.9.0 - FILE SINH TU DONG tu rules/, khong sua tay.
+# Tao bang: python security-config/semgrep/tools/ruleset.py build
+rules:
+- id: team.java.auth-jwt-unverified
+  languages:
+  - java
+  severity: ERROR
+  message: A JWT is parsed without requiring a valid signature.
+  metadata:
+    cwe: CWE-287
+    owasp: A07:2021
+    vuln_class: AUTHENTICATION_WEAKNESS
+    confidence: high
+    severity: high
+    scope: Java; Servlet (javax/jakarta), Spring MVC, JDBC, JPA, JdbcTemplate
+    rule_version: 1.2.0
+    ruleset_version: 4.9.0
+    change_v472: Giu ten lop cu AUTHENTICATION_WEAKNESS theo quyet dinh cua nhom 2026-10-30 (hoan tac doi ten cua
+      v4.7.0). Pattern khong doi.
+    change_v470: vuln_class AUTHENTICATION_WEAKNESS -> INSECURE_AUTHENTICATION (ten lop theo taxonomy.yml v0.3.0
+      / vector nhan CodeBERT). Logic khong doi.
+  pattern-either:
+  - pattern: Jwts.parser().$X(...).parse($T)
+  - pattern: Jwts.parser().parse($T)
+  - pattern: JWT.decode($T)
+  - pattern: $P.parseClaimsJwt($T)
+- id: team.java.auth-weak-password-hash
+  languages:
+  - java
+  severity: WARNING
+  message: A fast/broken hash is used for passwords (audit).
+  metadata:
+    cwe: CWE-916
+    owasp: A02:2021
+    vuln_class: AUTHENTICATION_WEAKNESS
+    confidence: audit
+    severity: high
+    scope: Java; Servlet (javax/jakarta), Spring MVC, JDBC, JPA, JdbcTemplate
+    rule_version: 1.3.0
+    ruleset_version: 4.9.0
+    change_v472: Giu ten lop cu AUTHENTICATION_WEAKNESS theo quyet dinh cua nhom 2026-10-30 (hoan tac doi ten cua
+      v4.7.0). Pattern khong doi.
+    change_v470: vuln_class AUTHENTICATION_WEAKNESS -> INSECURE_AUTHENTICATION (ten lop theo taxonomy.yml v0.3.0
+      / vector nhan CodeBERT). Logic khong doi.
+    change_v4: Chi bao khi gia tri duoc bam la mat khau (truoc day bao moi MessageDigest MD5).
+  patterns:
+  - pattern-either:
+    - pattern: DigestUtils.md5Hex($P)
+    - pattern: DigestUtils.sha1Hex($P)
+    - pattern: $MD.digest($P.getBytes(...))
+    - pattern: $MD.update($P.getBytes(...))
+    - pattern: $MD.digest($P)
+  - metavariable-regex:
+      metavariable: $P
+      regex: (?i)^\w*(pass|pwd|secret)\w*$
+- id: team.java.hardcoded-password-compare
+  languages:
+  - java
+  severity: ERROR
+  message: A password or secret is compared with a hardcoded literal.
+  metadata:
+    cwe: CWE-259
+    owasp: A07:2021
+    vuln_class: HARDCODED_CREDENTIALS
+    confidence: high
+    severity: high
+    scope: Java; Servlet (javax/jakarta), Spring MVC, JDBC, JPA, JdbcTemplate
+    rule_version: 1.0.0
+    ruleset_version: 4.9.0
+    change_v4: Rule moi trong v4.
+  patterns:
+  - pattern-either:
+    - pattern: '"$LIT".equals($P)'
+    - pattern: $P.equals("$LIT")
+    - pattern: '"$LIT".equalsIgnoreCase($P)'
+  - metavariable-regex:
+      metavariable: $P
+      regex: (?i)^[\w.]*(password|passwd|pwd|secret|apikey|api_key)[\w.]*$
+  - metavariable-regex:
+      metavariable: $LIT
+      regex: ^.{4,}$
+- id: team.java.hardcoded-secret
+  languages:
+  - java
+  severity: ERROR
+  message: A credential or signing key is a hardcoded literal.
+  metadata:
+    cwe: CWE-798
+    owasp: A07:2021
+    vuln_class: HARDCODED_CREDENTIALS
+    confidence: high
+    severity: high
+    scope: Java; Servlet (javax/jakarta), Spring MVC, JDBC, JPA, JdbcTemplate
+    rule_version: 1.1.0
+    ruleset_version: 4.9.0
+    change_v471: 'Bo qua gia tri gia/placeholder khi $VAL khop nguyen chuoi (secret, password, test, root, abc123,
+      your ..., <...>, ${...}, ten khoa dang client.key.password). Do tren train v2.2 (proxy regex, creddata): bo
+      27/36 mau am bi bao high, khong mat mau duong nao (0/106). Chua do bang Semgrep.'
+  pattern-either:
+  - patterns:
+    - pattern-either:
+      - pattern: $TYPE $NAME = "$VAL";
+      - pattern: $NAME = "$VAL";
+    - metavariable-regex:
+        metavariable: $NAME
+        regex: (?i).*(password|passwd|pwd|secret|api_?key|access_?token|private_?key|jwt_?key|signing_?key).*
+    - metavariable-regex:
+        metavariable: $VAL
+        regex: (?i)^(?!["\']?(?:secret|password|passwd|pass|test|root|admin|changeme|abc123|foobar|dummy[\w-]*|your[
+          _-][\w -]*|example[\w-]*|sample[\w-]*|token|client[ _]key|client[ _]secret|access_key_id|secret_access_key|secret_key|access_token|refresh_token|client_secret|<[^<>]+>|\$\{[^{}]+\}|\{\{[^{}]+\}\}|[a-z]+(?:\.[a-z]+)+)["\']?$).{4,}$
+  - pattern: DriverManager.getConnection($URL, $USER, "...")
+  - pattern: $B.signWith($ALG, "...")
+  - pattern: $B.setSigningKey("...")
+  - pattern: Algorithm.HMAC256("...")
+- id: team.java.cmdi-taint
+  languages:
+  - java
+  severity: ERROR
+  message: Request data reaches an OS command.
+  metadata:
+    cwe: CWE-78
+    owasp: A03:2021
+    vuln_class: OS_COMMAND_INJECTION
+    confidence: high
+    severity: critical
+    scope: Java; Servlet (javax/jakarta), Spring MVC, JDBC, JPA, JdbcTemplate
+    rule_version: 1.0.0
+    ruleset_version: 4.9.0
+  mode: taint
+  pattern-sources:
+  - pattern: (javax.servlet.http.HttpServletRequest $R).$GET(...)
+  - pattern: (jakarta.servlet.http.HttpServletRequest $R).$GET(...)
+  - pattern: (HttpServletRequest $R).$GET(...)
+  - patterns:
+    - pattern-inside: '$RT $METHOD(..., @$ANNO(...) $TYPE $PARAM, ...) { ... }
+
+        '
+    - pattern: $PARAM
+    - metavariable-regex:
+        metavariable: $ANNO
+        regex: ^(RequestParam|PathVariable|RequestBody|RequestHeader|CookieValue)$
+  - patterns:
+    - pattern-inside: '$RT $METHOD(..., @$ANNO $TYPE $PARAM, ...) { ... }
+
+        '
+    - pattern: $PARAM
+    - metavariable-regex:
+        metavariable: $ANNO
+        regex: ^(RequestParam|PathVariable|RequestBody|RequestHeader|CookieValue)$
+  pattern-sinks:
+  - patterns:
+    - pattern-either:
+      - pattern: Runtime.getRuntime().exec($X, ...)
+      - pattern: (Runtime $RT).exec($X, ...)
+      - pattern: new ProcessBuilder($X, ...)
+      - pattern: (ProcessBuilder $PB).command($X, ...)
+    - focus-metavariable: $X
+  pattern-sanitizers:
+  - pattern: Integer.parseInt(...)
+  - pattern: Long.parseLong(...)
+  - pattern: Integer.valueOf(...)
+  - pattern: UUID.fromString(...)
+- id: team.java.audit.process-api
+  languages:
+  - java
+  severity: WARNING
+  message: A process API is used (audit hint).
+  metadata:
+    cwe: CWE-78
+    owasp: A03:2021
+    vuln_class: OS_COMMAND_INJECTION
+    confidence: audit
+    severity: critical
+    scope: Java; Servlet (javax/jakarta), Spring MVC, JDBC, JPA, JdbcTemplate
+    rule_version: 1.2.0
+    ruleset_version: 4.9.0
+    change_v43: 'severity INFO -> WARNING (semgrep_tool.md 5.3: severity suy tu confidence audit).'
+    change_v4: Bo lenh la hang chuoi (khong the bi chen du lieu).
+  patterns:
+  - pattern-either:
+    - pattern: Runtime.getRuntime().exec(...)
+    - pattern: (Runtime $R).exec(...)
+    - pattern: new ProcessBuilder(...)
+  - pattern-not: Runtime.getRuntime().exec("...")
+  - pattern-not: new ProcessBuilder("...")
+- id: team.java.cmd-string
+  languages:
+  - java
+  severity: WARNING
+  message: An OS command is built from a concatenated string (audit).
+  metadata:
+    cwe: CWE-78
+    owasp: A03:2021
+    vuln_class: OS_COMMAND_INJECTION
+    confidence: audit
+    severity: critical
+    scope: Java; Servlet (javax/jakarta), Spring MVC, JDBC, JPA, JdbcTemplate
+    rule_version: 1.0.0
+    ruleset_version: 4.9.0
+  pattern-either:
+  - pattern: Runtime.getRuntime().exec("..." + $X, ...)
+  - pattern: Runtime.getRuntime().exec($X + "...", ...)
+  - pattern: new ProcessBuilder("sh", "-c", ...)
+  - pattern: new ProcessBuilder("bash", "-c", ...)
+  - pattern: new ProcessBuilder("cmd", "/c", ...)
+- id: team.java.audit.commandline-api
+  languages:
+  - java
+  severity: WARNING
+  message: A command line is built from a non-literal value (Apache Commons Exec / command builders) (audit hint).
+  metadata:
+    cwe: CWE-78
+    owasp: A03:2021
+    vuln_class: OS_COMMAND_INJECTION
+    confidence: audit
+    severity: critical
+    scope: Java; Servlet (javax/jakarta), Spring MVC, JDBC, JPA, JdbcTemplate
+    rule_version: 1.1.0
+    ruleset_version: 4.9.0
+    change_v43: 'severity INFO -> WARNING (semgrep_tool.md 5.3: severity suy tu confidence audit).'
+    change_v4: Rule moi trong v4.1.0 (bo sung do phu, tu phan tich mau bi bo sot tren train v5).
+  patterns:
+  - pattern-either:
+    - pattern: new CommandLine($X, ...)
+    - pattern: CommandLine.parse($X, ...)
+    - pattern: $CL.addArgument($X, ...)
+    - pattern: $CL.addArguments($X, ...)
+    - pattern: $CL.withArg($X)
+    - pattern: $CL.withArgs(...)
+    - pattern: CommandLine.createCommandLine($X)
+  - pattern-not: new CommandLine("...", ...)
+  - pattern-not: CommandLine.parse("...", ...)
+  - pattern-not: $CL.addArgument("...", ...)
+  - pattern-not: $CL.withArg("...")
+  - pattern-not: CommandLine.createCommandLine("...")
+- id: team.java.path-taint
+  languages:
+  - java
+  severity: ERROR
+  message: Request data is used as a file system path.
+  metadata:
+    cwe: CWE-22
+    owasp: A01:2021
+    vuln_class: PATH_TRAVERSAL
+    confidence: high
+    severity: high
+    scope: Java; Servlet (javax/jakarta), Spring MVC, JDBC, JPA, JdbcTemplate
+    rule_version: 1.0.0
+    ruleset_version: 4.9.0
+  mode: taint
+  pattern-sources:
+  - pattern: (javax.servlet.http.HttpServletRequest $R).$GET(...)
+  - pattern: (jakarta.servlet.http.HttpServletRequest $R).$GET(...)
+  - pattern: (HttpServletRequest $R).$GET(...)
+  - patterns:
+    - pattern-inside: '$RT $METHOD(..., @$ANNO(...) $TYPE $PARAM, ...) { ... }
+
+        '
+    - pattern: $PARAM
+    - metavariable-regex:
+        metavariable: $ANNO
+        regex: ^(RequestParam|PathVariable|RequestBody|RequestHeader|CookieValue)$
+  - patterns:
+    - pattern-inside: '$RT $METHOD(..., @$ANNO $TYPE $PARAM, ...) { ... }
+
+        '
+    - pattern: $PARAM
+    - metavariable-regex:
+        metavariable: $ANNO
+        regex: ^(RequestParam|PathVariable|RequestBody|RequestHeader|CookieValue)$
+  pattern-sinks:
+  - patterns:
+    - pattern-either:
+      - pattern: new File($X)
+      - pattern: new File($D, $X)
+      - pattern: new FileInputStream($X)
+      - pattern: new FileOutputStream($X, ...)
+      - pattern: new FileReader($X)
+      - pattern: Paths.get($X, ...)
+      - pattern: Path.of($X, ...)
+      - pattern: $BASE.resolve($X)
+    - focus-metavariable: $X
+  pattern-sanitizers:
+  - pattern: FilenameUtils.getName(...)
+  - pattern: Paths.get(...).getFileName()
+  - pattern: (File $F).getName()
+- id: team.java.audit.file-path-api
+  languages:
+  - java
+  severity: WARNING
+  message: A file system API receives a non-literal path (audit hint).
+  metadata:
+    cwe: CWE-22
+    owasp: A01:2021
+    vuln_class: PATH_TRAVERSAL
+    confidence: audit
+    severity: high
+    scope: Java; Servlet (javax/jakarta), Spring MVC, JDBC, JPA, JdbcTemplate
+    rule_version: 1.1.0
+    ruleset_version: 4.9.0
+    change_v43: 'severity INFO -> WARNING (semgrep_tool.md 5.3: severity suy tu confidence audit).'
+  patterns:
+  - pattern-either:
+    - pattern: new File($P)
+    - pattern: new File($D, $P)
+    - pattern: new FileInputStream($P)
+    - pattern: new FileOutputStream($P, ...)
+    - pattern: Paths.get($P, ...)
+    - pattern: Path.of($P, ...)
+    - pattern: $BASE.resolve($P)
+    - pattern: $CTX.getResourceAsStream($P)
+    - pattern: $CTX.getRealPath($P)
+    - pattern: new ZipFile($P)
+    - pattern: $ZIS.getNextEntry()
+  - pattern-not: new File("...")
+  - pattern-not: new File($D, "...")
+  - pattern-not: Paths.get("...")
+  - pattern-not: $BASE.resolve("...")
+- id: team.java.path-upload-name
+  languages:
+  - java
+  severity: WARNING
+  message: A client-supplied file name or archive entry name is used as a path (audit).
+  metadata:
+    cwe: CWE-22
+    owasp: A01:2021
+    vuln_class: PATH_TRAVERSAL
+    confidence: audit
+    severity: high
+    scope: Java; Servlet (javax/jakarta), Spring MVC, JDBC, JPA, JdbcTemplate
+    rule_version: 1.0.0
+    ruleset_version: 4.9.0
+  pattern-either:
+  - pattern: new File($D, $F.getOriginalFilename())
+  - pattern: $D.resolve($F.getOriginalFilename())
+  - pattern: new File($D, $E.getName())
+  - pattern: $D.resolve($E.getName())
+- id: team.java.sqli-taint
+  languages:
+  - java
+  severity: ERROR
+  message: Request data reaches an SQL query string.
+  metadata:
+    cwe: CWE-89
+    owasp: A03:2021
+    vuln_class: SQL_INJECTION
+    confidence: high
+    severity: critical
+    scope: Java; Servlet (javax/jakarta), Spring MVC, JDBC, JPA, JdbcTemplate
+    rule_version: 1.1.0
+    ruleset_version: 4.9.0
+    change_v42: Bo super.execute(...) khoi sink (WebGoat ProfileUpload - goi lop cha, khong phai JDBC; 2 bao nham
+      + 1 sai lop).
+  mode: taint
+  pattern-sources:
+  - pattern: (javax.servlet.http.HttpServletRequest $R).$GET(...)
+  - pattern: (jakarta.servlet.http.HttpServletRequest $R).$GET(...)
+  - pattern: (HttpServletRequest $R).$GET(...)
+  - patterns:
+    - pattern-inside: '$RT $METHOD(..., @$ANNO(...) $TYPE $PARAM, ...) { ... }
+
+        '
+    - pattern: $PARAM
+    - metavariable-regex:
+        metavariable: $ANNO
+        regex: ^(RequestParam|PathVariable|RequestBody|RequestHeader|CookieValue)$
+  - patterns:
+    - pattern-inside: '$RT $METHOD(..., @$ANNO $TYPE $PARAM, ...) { ... }
+
+        '
+    - pattern: $PARAM
+    - metavariable-regex:
+        metavariable: $ANNO
+        regex: ^(RequestParam|PathVariable|RequestBody|RequestHeader|CookieValue)$
+  pattern-sinks:
+  - patterns:
+    - pattern-either:
+      - pattern: $S.executeQuery($Q, ...)
+      - pattern: $S.executeUpdate($Q, ...)
+      - pattern: $S.execute($Q, ...)
+      - pattern: $S.addBatch($Q)
+      - pattern: $C.prepareStatement($Q, ...)
+      - pattern: $C.prepareCall($Q, ...)
+      - pattern: $EM.createQuery($Q, ...)
+      - pattern: $EM.createNativeQuery($Q, ...)
+      - pattern: $J.queryForList($Q, ...)
+      - pattern: $J.queryForObject($Q, ...)
+      - pattern: $J.query($Q, ...)
+      - pattern: $J.update($Q, ...)
+    - pattern-not: super.execute(...)
+    - focus-metavariable: $Q
+  pattern-sanitizers:
+  - pattern: Integer.parseInt(...)
+  - pattern: Long.parseLong(...)
+  - pattern: Integer.valueOf(...)
+  - pattern: UUID.fromString(...)
+- id: team.java.audit.sql-api
+  languages:
+  - java
+  severity: WARNING
+  message: An SQL execution API receives a non-literal query (audit hint).
+  metadata:
+    cwe: CWE-89
+    owasp: A03:2021
+    vuln_class: SQL_INJECTION
+    confidence: audit
+    severity: critical
+    scope: Java; Servlet (javax/jakarta), Spring MVC, JDBC, JPA, JdbcTemplate
+    rule_version: 1.1.0
+    ruleset_version: 4.9.0
+    change_v43: 'severity INFO -> WARNING (semgrep_tool.md 5.3: severity suy tu confidence audit).'
+  patterns:
+  - pattern-either:
+    - pattern: $S.executeQuery($Q, ...)
+    - pattern: $S.executeUpdate($Q, ...)
+    - pattern: $C.prepareStatement($Q, ...)
+    - pattern: $EM.createQuery($Q, ...)
+    - pattern: $EM.createNativeQuery($Q, ...)
+  - pattern-not: $S.executeQuery("...", ...)
+  - pattern-not: $S.executeUpdate("...", ...)
+  - pattern-not: $C.prepareStatement("...", ...)
+  - pattern-not: $EM.createQuery("...", ...)
+- id: team.java.sqli-concat
+  languages:
+  - java
+  severity: WARNING
+  message: SQL text is built by string concatenation (audit).
+  metadata:
+    cwe: CWE-89
+    owasp: A03:2021
+    vuln_class: SQL_INJECTION
+    confidence: audit
+    severity: critical
+    scope: Java; Servlet (javax/jakarta), Spring MVC, JDBC, JPA, JdbcTemplate
+    rule_version: 1.0.0
+    ruleset_version: 4.9.0
+  pattern-either:
+  - pattern-regex: (?i)"\s*(?:select\s|insert\s+into|delete\s+from|update\s+\w+\s+set|where\s|order\s+by)[^"\n]*"\s*\+\s*[\w(]
+  - pattern-regex: (?i)"[^"\n]*\b(?:where|order\s+by|values\s*\()[^"\n]*"\s*\+\s*[\w(]
+- id: team.java.xss-taint
+  languages:
+  - java
+  severity: ERROR
+  message: Request data is written into the HTTP response without encoding.
+  metadata:
+    cwe: CWE-79
+    owasp: A03:2021
+    vuln_class: XSS
+    confidence: high
+    severity: medium
+    scope: Java; Servlet (javax/jakarta), Spring MVC, JDBC, JPA, JdbcTemplate
+    rule_version: 1.0.0
+    ruleset_version: 4.9.0
+  mode: taint
+  pattern-sources:
+  - pattern: (javax.servlet.http.HttpServletRequest $R).$GET(...)
+  - pattern: (jakarta.servlet.http.HttpServletRequest $R).$GET(...)
+  - pattern: (HttpServletRequest $R).$GET(...)
+  - patterns:
+    - pattern-inside: '$RT $METHOD(..., @$ANNO(...) $TYPE $PARAM, ...) { ... }
+
+        '
+    - pattern: $PARAM
+    - metavariable-regex:
+        metavariable: $ANNO
+        regex: ^(RequestParam|PathVariable|RequestBody|RequestHeader|CookieValue)$
+  - patterns:
+    - pattern-inside: '$RT $METHOD(..., @$ANNO $TYPE $PARAM, ...) { ... }
+
+        '
+    - pattern: $PARAM
+    - metavariable-regex:
+        metavariable: $ANNO
+        regex: ^(RequestParam|PathVariable|RequestBody|RequestHeader|CookieValue)$
+  pattern-sinks:
+  - patterns:
+    - pattern-either:
+      - pattern: $RESP.getWriter().$W($X)
+      - pattern: (java.io.PrintWriter $PW).$W($X)
+      - pattern: (PrintWriter $PW).$W($X)
+      - pattern: (javax.servlet.jsp.JspWriter $JW).$W($X)
+    - metavariable-regex:
+        metavariable: $W
+        regex: ^(print|println|write|append|format|printf)$
+    - focus-metavariable: $X
+  pattern-sanitizers:
+  - pattern: Encode.forHtml(...)
+  - pattern: Encode.forHtmlContent(...)
+  - pattern: Encode.forHtmlAttribute(...)
+  - pattern: HtmlUtils.htmlEscape(...)
+  - pattern: StringEscapeUtils.escapeHtml4(...)
+  - pattern: ESAPI.encoder().encodeForHTML(...)
+  - pattern: Integer.parseInt(...)
+- id: team.java.audit.response-output
+  languages:
+  - java
+  severity: WARNING
+  message: A non-literal value is written to the HTTP response (audit hint).
+  metadata:
+    cwe: CWE-79
+    owasp: A03:2021
+    vuln_class: XSS
+    confidence: audit
+    severity: medium
+    scope: Java; Servlet (javax/jakarta), Spring MVC, JDBC, JPA, JdbcTemplate
+    rule_version: 1.1.0
+    ruleset_version: 4.9.0
+    change_v43: 'severity INFO -> WARNING (semgrep_tool.md 5.3: severity suy tu confidence audit).'
+  patterns:
+  - pattern-either:
+    - pattern: $RESP.getWriter().$W($X)
+    - pattern: (PrintWriter $PW).$W($X)
+    - pattern: (javax.servlet.jsp.JspWriter $JW).$W($X)
+    - pattern: $RESP.getOutputStream().write($X)
+  - metavariable-regex:
+      metavariable: $W
+      regex: ^(print|println|write|append)$
+  - pattern-not: $RESP.getWriter().$W("...")
+  - pattern-not: (PrintWriter $PW).$W("...")
+- id: team.java.xss-html-concat
+  languages:
+  - java
+  severity: WARNING
+  message: HTML markup is concatenated with a variable (audit).
+  metadata:
+    cwe: CWE-79
+    owasp: A03:2021
+    vuln_class: XSS
+    confidence: audit
+    severity: medium
+    scope: Java; Servlet (javax/jakarta), Spring MVC, JDBC, JPA, JdbcTemplate
+    rule_version: 1.0.0
+    ruleset_version: 4.9.0
+  pattern-regex: '"[^"\n]*<\/?[a-zA-Z][a-zA-Z0-9]*[\s>/][^"\n]*"\s*\+\s*(?!")[\w(]'
+- id: team.java.xss-writer-output
+  languages:
+  - java
+  severity: WARNING
+  message: A non-literal value is written to an HTML/XML writer or set as Jsoup element HTML (audit).
+  metadata:
+    cwe: CWE-79
+    owasp: A03:2021
+    vuln_class: XSS
+    confidence: audit
+    severity: medium
+    scope: Java; Servlet (javax/jakarta), Spring MVC, JDBC, JPA, JdbcTemplate
+    rule_version: 1.1.0
+    ruleset_version: 4.9.0
+    change_v4: 'Rule moi trong v4.1.0 (bo sung do phu, tu phan tich mau bi bo sot tren train v5). 1.1.0: write()
+      chi cho writer HTML/XML (FileWriter ghi file gay bao sai lop, train: 2/8).'
+  pattern-either:
+  - patterns:
+    - pattern-either:
+      - pattern: $P.print($X)
+      - pattern: $P.println($X)
+      - pattern: $P.printRaw($X)
+    - metavariable-regex:
+        metavariable: $P
+        regex: (?i)^(.*(printer|html|xml|jsp)\w*|out|.*(getprinter|getout)\(\))$
+    - pattern-not: $P.$W("...")
+    - pattern-not: System.out.$W(...)
+    - pattern-not: System.err.$W(...)
+  - patterns:
+    - pattern: $P.write($X)
+    - metavariable-regex:
+        metavariable: $P
+        regex: (?i)^(.*(html|xml)\w*|.*getprinter\(\))$
+    - pattern-not: $P.write("...")
+  - patterns:
+    - pattern: $EL.html($X)
+    - pattern-not: $EL.html("...")
+- id: team.js.auth-jwt-unverified
+  languages:
+  - javascript
+  - typescript
+  severity: ERROR
+  message: A JWT is decoded or verified without a real signature check.
+  metadata:
+    cwe: CWE-287
+    owasp: A07:2021
+    vuln_class: AUTHENTICATION_WEAKNESS
+    confidence: high
+    severity: high
+    scope: JavaScript/TypeScript; Node.js, Express, child_process, fs, DOM, jQuery, jsonwebtoken
+    rule_version: 1.2.0
+    ruleset_version: 4.9.0
+    change_v472: Giu ten lop cu AUTHENTICATION_WEAKNESS theo quyet dinh cua nhom 2026-10-30 (hoan tac doi ten cua
+      v4.7.0). Pattern khong doi.
+    change_v470: vuln_class AUTHENTICATION_WEAKNESS -> INSECURE_AUTHENTICATION (ten lop theo taxonomy.yml v0.3.0
+      / vector nhan CodeBERT). Logic khong doi.
+  pattern-either:
+  - pattern: '$JWT.verify($T, $K, {..., algorithms: [..., "none", ...], ...}, ...)'
+  - pattern: '$JWT.verify($T, $K, {..., ignoreExpiration: true, ...}, ...)'
+- id: team.js.auth-jwt-decode
+  languages:
+  - javascript
+  - typescript
+  severity: WARNING
+  message: jwt.decode() does not verify the signature; check it is not used for authentication (audit).
+  metadata:
+    cwe: CWE-287
+    owasp: A07:2021
+    vuln_class: AUTHENTICATION_WEAKNESS
+    confidence: audit
+    severity: high
+    scope: JavaScript/TypeScript; Node.js, Express, child_process, fs, DOM, jQuery, jsonwebtoken
+    rule_version: 1.2.0
+    ruleset_version: 4.9.0
+    change_v472: Giu ten lop cu AUTHENTICATION_WEAKNESS theo quyet dinh cua nhom 2026-10-30 (hoan tac doi ten cua
+      v4.7.0). Pattern khong doi.
+    change_v470: vuln_class AUTHENTICATION_WEAKNESS -> INSECURE_AUTHENTICATION (ten lop theo taxonomy.yml v0.3.0
+      / vector nhan CodeBERT). Logic khong doi.
+  pattern-either:
+  - pattern: jwt.decode($T, ...)
+  - pattern: jsonwebtoken.decode($T, ...)
+- id: team.js.auth-weak-password-hash
+  languages:
+  - javascript
+  - typescript
+  severity: WARNING
+  message: A fast/broken hash is used, possibly for passwords (audit).
+  metadata:
+    cwe: CWE-916
+    owasp: A02:2021
+    vuln_class: AUTHENTICATION_WEAKNESS
+    confidence: audit
+    severity: high
+    scope: JavaScript/TypeScript; Node.js, Express, child_process, fs, DOM, jQuery, jsonwebtoken
+    rule_version: 1.2.0
+    ruleset_version: 4.9.0
+    change_v472: Giu ten lop cu AUTHENTICATION_WEAKNESS theo quyet dinh cua nhom 2026-10-30 (hoan tac doi ten cua
+      v4.7.0). Pattern khong doi.
+    change_v470: vuln_class AUTHENTICATION_WEAKNESS -> INSECURE_AUTHENTICATION (ten lop theo taxonomy.yml v0.3.0
+      / vector nhan CodeBERT). Logic khong doi.
+  pattern-either:
+  - pattern: $CRYPTO.createHash("md5")
+  - pattern: $CRYPTO.createHash("sha1")
+  - pattern: md5($X)
+- id: team.js.hardcoded-password-compare
+  languages:
+  - javascript
+  - typescript
+  severity: ERROR
+  message: A password or secret is compared with a hardcoded literal.
+  metadata:
+    cwe: CWE-259
+    owasp: A07:2021
+    vuln_class: HARDCODED_CREDENTIALS
+    confidence: high
+    severity: high
+    scope: JavaScript/TypeScript; Node.js, Express, child_process, fs, DOM, jQuery, jsonwebtoken
+    rule_version: 1.1.0
+    ruleset_version: 4.9.0
+    change_v42: Bo so sanh voi chuoi 'undefined'/'null'/'true'/'false' (Juice Shop changePassword/resetPassword
+      - kiem tra rong, khong phai mat khau).
+    change_v4: Rule moi trong v4.
+  patterns:
+  - pattern-either:
+    - pattern: $P === "$LIT"
+    - pattern: '"$LIT" === $P'
+    - pattern: $P == "$LIT"
+    - pattern: '"$LIT" == $P'
+  - metavariable-regex:
+      metavariable: $P
+      regex: (?i)^[\w.$]*(password|passwd|pwd|secret|apikey|api_key)[\w.$]*$
+  - metavariable-regex:
+      metavariable: $LIT
+      regex: (?i)^(?!(?:undefined|null|true|false|none|nil|nan)$).{4,}$
+- id: team.js.hardcoded-secret
+  languages:
+  - javascript
+  - typescript
+  severity: ERROR
+  message: A credential or signing key is a hardcoded literal.
+  metadata:
+    cwe: CWE-798
+    owasp: A07:2021
+    vuln_class: HARDCODED_CREDENTIALS
+    confidence: high
+    severity: high
+    scope: JavaScript/TypeScript; Node.js, Express, child_process, fs, DOM, jQuery, jsonwebtoken
+    rule_version: 1.2.1
+    ruleset_version: 4.9.0
+    change_v48: 'Them vao danh sach bo qua: gia tri co khoang trang (keyboard cat, Confirm password; tru khoa PEM
+      -----BEGIN) va chuoi snake_case chu thuong (foo_secret, password_dictionary_error); ap dung cung bo loc cho
+      literal trong jwt.sign/jwt.verify. Ly do: 14 mau am CredData bi tang high bao tren train v2.6 (high_neg_triage_v26.csv).'
+    change_v471: 'Bo qua gia tri gia/placeholder khi $VAL khop nguyen chuoi (secret, password, test, root, abc123,
+      your ..., <...>, ${...}, ten khoa dang client.key.password). Do tren train v2.2 (proxy regex, creddata): bo
+      27/36 mau am bi bao high, khong mat mau duong nao (0/106). Chua do bang Semgrep.'
+    change_v49_focus: 'focus-metavariable $VAL: finding tro dung doi so nguy hiem thay vi ca loi goi/khoi (tieu
+      chi dinh vi dong, nhom duyet 04/12/2026). Tap mau bi bao khong doi (1.2.0 -> 1.2.1).'
+  patterns:
+  - pattern-either:
+    - patterns:
+      - pattern-either:
+        - pattern: const $NAME = "$VAL"
+        - pattern: let $NAME = "$VAL"
+        - pattern: var $NAME = "$VAL"
+        - pattern: '{..., $NAME: "$VAL", ...}'
+      - metavariable-regex:
+          metavariable: $NAME
+          regex: (?i).*(password|passwd|pwd|secret|api_?key|access_?token|private_?key|jwt_?key|signing_?key).*
+      - metavariable-regex:
+          metavariable: $VAL
+          regex: (?i)^(?!["\']?(?:secret|password|passwd|pass|test|root|admin|changeme|abc123|foobar|dummy[\w-]*|your[
+            _-][\w -]*|example[\w-]*|sample[\w-]*|token|client[ _]key|client[ _]secret|access_key_id|secret_access_key|secret_key|access_token|refresh_token|client_secret|<[^<>]+>|\$\{[^{}]+\}|\{\{[^{}]+\}\}|[a-z]+(?:\.[a-z]+)+|[a-z]+(?:_[a-z]+)+|(?!.*-----BEGIN)[^"\']*\s[^"\']*)["\']?$).{4,}$
+    - patterns:
+      - pattern-either:
+        - pattern: $JWT.sign($P, "$VAL", ...)
+        - pattern: $JWT.verify($T, "$VAL", ...)
+      - metavariable-regex:
+          metavariable: $VAL
+          regex: (?i)^(?!["\']?(?:secret|password|passwd|pass|test|root|admin|changeme|abc123|foobar|dummy[\w-]*|your[
+            _-][\w -]*|example[\w-]*|sample[\w-]*|token|client[ _]key|client[ _]secret|access_key_id|secret_access_key|secret_key|access_token|refresh_token|client_secret|<[^<>]+>|\$\{[^{}]+\}|\{\{[^{}]+\}\}|[a-z]+(?:\.[a-z]+)+|[a-z]+(?:_[a-z]+)+|(?!.*-----BEGIN)[^"\']*\s[^"\']*)["\']?$).{4,}$
+  - focus-metavariable: $VAL
+- id: team.js.cmdi-taint
+  languages:
+  - javascript
+  - typescript
+  severity: ERROR
+  message: Request data reaches a shell command.
+  metadata:
+    cwe: CWE-78
+    owasp: A03:2021
+    vuln_class: OS_COMMAND_INJECTION
+    confidence: high
+    severity: critical
+    scope: JavaScript/TypeScript; Node.js, Express, child_process, fs, DOM, jQuery, jsonwebtoken
+    rule_version: 1.0.0
+    ruleset_version: 4.9.0
+  mode: taint
+  pattern-sources:
+  - pattern: $REQ.query
+  - pattern: $REQ.body
+  - pattern: $REQ.params
+  - pattern: $REQ.headers
+  - pattern: $REQ.cookies
+  pattern-sinks:
+  - patterns:
+    - pattern-either:
+      - pattern: $CP.exec($X, ...)
+      - pattern: $CP.execSync($X, ...)
+      - pattern: exec($X, ...)
+      - pattern: execSync($X, ...)
+      - pattern: $CP.spawn($X, ...)
+    - focus-metavariable: $X
+  pattern-sanitizers:
+  - pattern: parseInt(...)
+  - pattern: Number(...)
+  - pattern: parseFloat(...)
+  - pattern: $DB.escape(...)
+- id: team.js.cmd-shell
+  languages:
+  - javascript
+  - typescript
+  severity: WARNING
+  message: A process is started through a shell with a dynamic command (audit).
+  metadata:
+    cwe: CWE-78
+    owasp: A03:2021
+    vuln_class: OS_COMMAND_INJECTION
+    confidence: audit
+    severity: critical
+    scope: JavaScript/TypeScript; Node.js, Express, child_process, fs, DOM, jQuery, jsonwebtoken
+    rule_version: 1.0.0
+    ruleset_version: 4.9.0
+  pattern-either:
+  - pattern: $CP.exec("..." + $X, ...)
+  - pattern: $CP.execSync("..." + $X, ...)
+  - pattern: exec("..." + $X, ...)
+  - pattern: execSync("..." + $X, ...)
+  - pattern: $CP.exec(`...${$X}...`, ...)
+  - pattern: exec(`...${$X}...`, ...)
+  - pattern: '$CP.spawn($C, $ARGS, {..., shell: true, ...})'
+- id: team.js.audit.process-api
+  languages:
+  - javascript
+  - typescript
+  severity: WARNING
+  message: A child process is started with a non-literal command (audit hint).
+  metadata:
+    cwe: CWE-78
+    owasp: A03:2021
+    vuln_class: OS_COMMAND_INJECTION
+    confidence: audit
+    severity: critical
+    scope: JavaScript/TypeScript; Node.js, Express, child_process, fs, DOM, jQuery, jsonwebtoken
+    rule_version: 1.1.1
+    ruleset_version: 4.9.0
+    change_v43: 'severity INFO -> WARNING (semgrep_tool.md 5.3: severity suy tu confidence audit).'
+    change_v4: Rule moi trong v4.1.0 (bo sung do phu, tu phan tich mau bi bo sot tren train v5).
+    change_v49_focus: 'focus-metavariable $X: finding tro dung doi so nguy hiem thay vi ca loi goi/khoi (tieu chi
+      dinh vi dong, nhom duyet 04/12/2026). Tap mau bi bao khong doi (1.1.0 -> 1.1.1).'
+  patterns:
+  - pattern-either:
+    - patterns:
+      - pattern-either:
+        - pattern: $CP.exec($X, ...)
+        - pattern: $CP.execSync($X, ...)
+        - pattern: $CP.spawn($X, ...)
+        - pattern: $CP.spawnSync($X, ...)
+        - pattern: $CP.execFile($X, ...)
+        - pattern: $CP.execFileSync($X, ...)
+      - metavariable-regex:
+          metavariable: $CP
+          regex: ^(cp|child_process|childProcess|child|proc|shell|shelljs|sh|execa|childprocess|this)$
+    - pattern: exec($X, ...)
+    - pattern: execSync($X, ...)
+    - pattern: spawn($X, ...)
+    - pattern: execa($X, ...)
+  - pattern-not: $CP.$F("...", ...)
+  - pattern-not: $F("...", ...)
+  - focus-metavariable: $X
+- id: team.js.path-taint
+  languages:
+  - javascript
+  - typescript
+  severity: ERROR
+  message: Request data is used as a file system path.
+  metadata:
+    cwe: CWE-22
+    owasp: A01:2021
+    vuln_class: PATH_TRAVERSAL
+    confidence: high
+    severity: high
+    scope: JavaScript/TypeScript; Node.js, Express, child_process, fs, DOM, jQuery, jsonwebtoken
+    rule_version: 1.0.0
+    ruleset_version: 4.9.0
+  mode: taint
+  pattern-sources:
+  - pattern: $REQ.query
+  - pattern: $REQ.body
+  - pattern: $REQ.params
+  - pattern: $REQ.headers
+  - pattern: $REQ.cookies
+  pattern-sinks:
+  - patterns:
+    - pattern-either:
+      - pattern: $FS.$FN($X, ...)
+      - pattern: $RES.sendFile($X, ...)
+      - pattern: $RES.download($X, ...)
+      - pattern: $PATH.join($BASE, ..., $X, ...)
+      - pattern: $PATH.resolve($BASE, ..., $X, ...)
+    - metavariable-regex:
+        metavariable: $FN
+        regex: ^(readFile|readFileSync|createReadStream|writeFile|writeFileSync|createWriteStream|unlink|unlinkSync|appendFile|readdir|stat|access)$
+    - focus-metavariable: $X
+  - patterns:
+    - pattern-either:
+      - pattern: $RES.sendFile($X, ...)
+      - pattern: $RES.download($X, ...)
+    - focus-metavariable: $X
+  pattern-sanitizers:
+  - pattern: $PATH.basename(...)
+  - pattern: basename(...)
+- id: team.js.sqli-taint
+  languages:
+  - javascript
+  - typescript
+  severity: ERROR
+  message: Request data reaches an SQL query string.
+  metadata:
+    cwe: CWE-89
+    owasp: A03:2021
+    vuln_class: SQL_INJECTION
+    confidence: high
+    severity: critical
+    scope: JavaScript/TypeScript; Node.js, Express, child_process, fs, DOM, jQuery, jsonwebtoken
+    rule_version: 1.0.0
+    ruleset_version: 4.9.0
+  mode: taint
+  pattern-sources:
+  - pattern: $REQ.query
+  - pattern: $REQ.body
+  - pattern: $REQ.params
+  - pattern: $REQ.headers
+  - pattern: $REQ.cookies
+  pattern-sinks:
+  - patterns:
+    - pattern-either:
+      - pattern: $DB.$QUERY($Q, ...)
+    - metavariable-regex:
+        metavariable: $QUERY
+        regex: ^(query|execute|raw|run|all|get)$
+    - metavariable-regex:
+        metavariable: $DB
+        regex: (?i).*(db|conn|pool|client|knex|sequelize|sql|database|connection|pg|mysql|sqlite|models?).*
+    - focus-metavariable: $Q
+  pattern-sanitizers:
+  - pattern: parseInt(...)
+  - pattern: Number(...)
+  - pattern: parseFloat(...)
+  - pattern: $DB.escape(...)
+- id: team.js.sqli-string
+  languages:
+  - javascript
+  - typescript
+  severity: WARNING
+  message: SQL text is built by concatenation or template interpolation (audit).
+  metadata:
+    cwe: CWE-89
+    owasp: A03:2021
+    vuln_class: SQL_INJECTION
+    confidence: audit
+    severity: critical
+    scope: JavaScript/TypeScript; Node.js, Express, child_process, fs, DOM, jQuery, jsonwebtoken
+    rule_version: 1.0.0
+    ruleset_version: 4.9.0
+  pattern-either:
+  - pattern-regex: (?i)[`'"]\s*(?:select\s|insert\s+into|delete\s+from|update\s+\w+\s+set)[^`'"\n]*(?:\$\{|[`'"]\s*\+\s*[\w(])
+  - pattern-regex: (?i)[`'"][^`'"\n]*\b(?:where|order\s+by|values\s*\()[^`'"\n]*(?:\$\{|[`'"]\s*\+\s*[\w(])
+- id: team.js.sqli-dynamic-query
+  languages:
+  - javascript
+  - typescript
+  severity: WARNING
+  message: A database query receives a string built by concatenation or template interpolation (audit).
+  metadata:
+    cwe: CWE-89
+    owasp: A03:2021
+    vuln_class: SQL_INJECTION
+    confidence: audit
+    severity: critical
+    scope: JavaScript/TypeScript; Node.js, Express, child_process, fs, DOM, jQuery, jsonwebtoken
+    rule_version: 1.0.0
+    ruleset_version: 4.9.0
+    change_v4: Rule moi trong v4.1.0 (bo sung do phu, tu phan tich mau bi bo sot tren train v5).
+  pattern-either:
+  - patterns:
+    - pattern-either:
+      - pattern: $DB.$M($A + $B, ...)
+      - pattern: $DB.$M(`...${$X}...`, ...)
+    - metavariable-regex:
+        metavariable: $M
+        regex: ^(query|execute|raw|exec|prepare|unsafe)$
+    - metavariable-regex:
+        metavariable: $DB
+        regex: (?i).*(db|conn|pool|client|knex|sequelize|sql|database|connection|pg|mysql|sqlite|models?|tx|trx|manager|repository)$
+  - pattern: $SEQ.literal($A + $B)
+  - pattern: $SEQ.literal(`...${$X}...`)
+- id: team.js.audit.sql-api
+  languages:
+  - javascript
+  - typescript
+  severity: WARNING
+  message: A database query API receives a non-literal query (audit hint).
+  metadata:
+    cwe: CWE-89
+    owasp: A03:2021
+    vuln_class: SQL_INJECTION
+    confidence: audit
+    severity: critical
+    scope: JavaScript/TypeScript; Node.js, Express, child_process, fs, DOM, jQuery, jsonwebtoken
+    rule_version: 1.1.1
+    ruleset_version: 4.9.0
+    change_v43: 'severity INFO -> WARNING (semgrep_tool.md 5.3: severity suy tu confidence audit).'
+    change_v4: Rule moi trong v4.1.0 (bo sung do phu, tu phan tich mau bi bo sot tren train v5).
+    change_v49_focus: 'focus-metavariable $Q: finding tro dung doi so nguy hiem thay vi ca loi goi/khoi (tieu chi
+      dinh vi dong, nhom duyet 04/12/2026). Tap mau bi bao khong doi (1.1.0 -> 1.1.1).'
+  patterns:
+  - pattern: $DB.$M($Q, ...)
+  - pattern-not: $DB.$M("...", ...)
+  - metavariable-regex:
+      metavariable: $M
+      regex: ^(query|execute|raw|exec|unsafe)$
+  - metavariable-regex:
+      metavariable: $DB
+      regex: (?i).*(db|conn|pool|client|knex|sequelize|sql|database|connection|pg|mysql|sqlite|models?|tx|trx)$
+  - metavariable-regex:
+      metavariable: $Q
+      regex: ^[A-Za-z_$][\w$.]*$
+  - focus-metavariable: $Q
+- id: team.js.xss-taint
+  languages:
+  - javascript
+  - typescript
+  severity: WARNING
+  message: Request data is written into an HTML response or the DOM without encoding.
+  metadata:
+    cwe: CWE-79
+    owasp: A03:2021
+    vuln_class: XSS
+    confidence: audit
+    severity: medium
+    scope: JavaScript/TypeScript; Node.js, Express, child_process, fs, DOM, jQuery, jsonwebtoken
+    rule_version: 1.1.0
+    ruleset_version: 4.9.0
+    change_v481: high -> audit (phuong an A, tang high chi giu rule P >= 0.80 tren train). precision mau train v2.6
+      4/8 = 0.50.
+    tier_exception: 'Taint giu nguyen nhung ha audit tu v4.8.1: precision mau train v2.6 chi 0.50, Gate ci-2 chan
+      build voi moi finding high.'
+  mode: taint
+  pattern-sources:
+  - pattern: $REQ.query
+  - pattern: $REQ.body
+  - pattern: $REQ.params
+  - pattern: $REQ.headers
+  - pattern: $REQ.cookies
+  pattern-sinks:
+  - patterns:
+    - pattern-either:
+      - pattern: $RES.send($X)
+      - pattern: $RES.write($X)
+      - pattern: $RES.end($X)
+    - focus-metavariable: $X
+  pattern-sanitizers:
+  - pattern: escape(...)
+  - pattern: escapeHtml(...)
+  - pattern: encodeURIComponent(...)
+  - pattern: DOMPurify.sanitize(...)
+  - pattern: $HE.encode(...)
+  - pattern: parseInt(...)
+  - pattern: JSON.stringify(...)
+- id: team.js.xss-dom-sink
+  languages:
+  - javascript
+  - typescript
+  severity: WARNING
+  message: A value is inserted as raw HTML into the page (audit).
+  metadata:
+    cwe: CWE-79
+    owasp: A03:2021
+    vuln_class: XSS
+    confidence: audit
+    severity: medium
+    scope: JavaScript/TypeScript; Node.js, Express, child_process, fs, DOM, jQuery, jsonwebtoken
+    rule_version: 1.1.1
+    ruleset_version: 4.9.0
+    category: security
+    technology:
+    - javascript
+    - jquery
+    - dom
+    change_v49: 'Them pattern-not: gia tri da qua ham lam sach (sanitize, DOMPurify.sanitize, escapeHtml, _.escape...)
+      va sao chep HTML tu chinh DOM ($x.html(), el.innerHTML). Train v2.8: mau bi bao 236 -> 221, dung lop 57 ->
+      56, ban sau va bi bao 51 -> 39, P 0.24 -> 0.25. Val v2.8: khong doi (47 / 25).'
+    change_v491: 'Bo 5 pattern-not $K.text() (1.1.0): .html($x.text()) la dang DOM XSS da biet; do tren train/val
+      v2.8 khong loai mau nao nen bo khong doi so do.'
+  patterns:
+  - pattern-either:
+    - pattern: $EL.innerHTML = $X
+    - pattern: $EL.outerHTML = $X
+    - pattern: document.write($X)
+    - pattern: $EL.insertAdjacentHTML($POS, $X)
+    - pattern: $S.bypassSecurityTrustHtml($X)
+    - pattern: $J.html($X)
+  - pattern-not: $EL.innerHTML = "..."
+  - pattern-not: $EL.innerHTML = ''
+  - pattern-not: document.write("...")
+  - pattern-not: $J.html("...")
+  - pattern-not: $J.html(DOMPurify.sanitize(...))
+  - pattern-not: $EL.innerHTML = DOMPurify.sanitize(...)
+  - pattern-not: $EL.outerHTML = DOMPurify.sanitize(...)
+  - pattern-not: $EL.insertAdjacentHTML($POS, DOMPurify.sanitize(...))
+  - pattern-not: document.write(DOMPurify.sanitize(...))
+  - pattern-not: $J.html($P.sanitize(...))
+  - pattern-not: $EL.innerHTML = $P.sanitize(...)
+  - pattern-not: $EL.outerHTML = $P.sanitize(...)
+  - pattern-not: $EL.insertAdjacentHTML($POS, $P.sanitize(...))
+  - pattern-not: document.write($P.sanitize(...))
+  - pattern-not: $J.html(sanitize(...))
+  - pattern-not: $EL.innerHTML = sanitize(...)
+  - pattern-not: $EL.outerHTML = sanitize(...)
+  - pattern-not: $EL.insertAdjacentHTML($POS, sanitize(...))
+  - pattern-not: document.write(sanitize(...))
+  - pattern-not: $J.html(sanitizeHtml(...))
+  - pattern-not: $EL.innerHTML = sanitizeHtml(...)
+  - pattern-not: $EL.outerHTML = sanitizeHtml(...)
+  - pattern-not: $EL.insertAdjacentHTML($POS, sanitizeHtml(...))
+  - pattern-not: document.write(sanitizeHtml(...))
+  - pattern-not: $J.html($P.sanitizeHtml(...))
+  - pattern-not: $EL.innerHTML = $P.sanitizeHtml(...)
+  - pattern-not: $EL.outerHTML = $P.sanitizeHtml(...)
+  - pattern-not: $EL.insertAdjacentHTML($POS, $P.sanitizeHtml(...))
+  - pattern-not: document.write($P.sanitizeHtml(...))
+  - pattern-not: $J.html(escapeHtml(...))
+  - pattern-not: $EL.innerHTML = escapeHtml(...)
+  - pattern-not: $EL.outerHTML = escapeHtml(...)
+  - pattern-not: $EL.insertAdjacentHTML($POS, escapeHtml(...))
+  - pattern-not: document.write(escapeHtml(...))
+  - pattern-not: $J.html($P.escapeHtml(...))
+  - pattern-not: $EL.innerHTML = $P.escapeHtml(...)
+  - pattern-not: $EL.outerHTML = $P.escapeHtml(...)
+  - pattern-not: $EL.insertAdjacentHTML($POS, $P.escapeHtml(...))
+  - pattern-not: document.write($P.escapeHtml(...))
+  - pattern-not: $J.html(_.escape(...))
+  - pattern-not: $EL.innerHTML = _.escape(...)
+  - pattern-not: $EL.outerHTML = _.escape(...)
+  - pattern-not: $EL.insertAdjacentHTML($POS, _.escape(...))
+  - pattern-not: document.write(_.escape(...))
+  - pattern-not: $J.html($P.escape(...))
+  - pattern-not: $EL.innerHTML = $P.escape(...)
+  - pattern-not: $EL.outerHTML = $P.escape(...)
+  - pattern-not: $EL.insertAdjacentHTML($POS, $P.escape(...))
+  - pattern-not: document.write($P.escape(...))
+  - pattern-not: $J.html(escape(...))
+  - pattern-not: $EL.innerHTML = escape(...)
+  - pattern-not: $EL.outerHTML = escape(...)
+  - pattern-not: $EL.insertAdjacentHTML($POS, escape(...))
+  - pattern-not: document.write(escape(...))
+  - pattern-not: $J.html($K.html())
+  - pattern-not: $EL.innerHTML = $K.html()
+  - pattern-not: $EL.outerHTML = $K.html()
+  - pattern-not: $EL.insertAdjacentHTML($POS, $K.html())
+  - pattern-not: document.write($K.html())
+  - pattern-not: $J.html($E2.innerHTML)
+  - pattern-not: $EL.innerHTML = $E2.innerHTML
+  - pattern-not: $EL.outerHTML = $E2.innerHTML
+  - pattern-not: $EL.insertAdjacentHTML($POS, $E2.innerHTML)
+  - pattern-not: document.write($E2.innerHTML)
+  - pattern-not: $J.html($E2.outerHTML)
+  - pattern-not: $EL.innerHTML = $E2.outerHTML
+  - pattern-not: $EL.outerHTML = $E2.outerHTML
+  - pattern-not: $EL.insertAdjacentHTML($POS, $E2.outerHTML)
+  - pattern-not: document.write($E2.outerHTML)
+  - pattern-not: '$EL.innerHTML = $C ? DOMPurify.sanitize(...) : $D'
+  - pattern-not: '$EL.innerHTML = $C ? $D : DOMPurify.sanitize(...)'
+- id: team.js.xss-html-concat
+  languages:
+  - javascript
+  - typescript
+  severity: WARNING
+  message: HTML markup is concatenated with a value (audit).
+  metadata:
+    cwe: CWE-79
+    owasp: A03:2021
+    vuln_class: XSS
+    confidence: audit
+    severity: medium
+    scope: JavaScript/TypeScript; Node.js, Express, child_process, fs, DOM, jQuery, jsonwebtoken
+    rule_version: 1.0.0
+    ruleset_version: 4.9.0
+  pattern-either:
+  - pattern-regex: '[''"][^''"\n]*<\/?[a-zA-Z][a-zA-Z0-9]*[\s>/][^''"\n]*[''"]\s*\+\s*(?![''"])[\w(]'
+  - pattern-regex: '`[^`\n]*<\/?[a-zA-Z][a-zA-Z0-9]*[\s>/][^`\n]*\$\{'
+- id: team.js.xss-jquery-insert
+  languages:
+  - javascript
+  - typescript
+  severity: WARNING
+  message: A non-literal value is inserted into the DOM with jQuery append/prepend/after/before/replaceWith (audit).
+  metadata:
+    cwe: CWE-79
+    owasp: A03:2021
+    vuln_class: XSS
+    confidence: audit
+    severity: medium
+    scope: JavaScript/TypeScript; Node.js, Express, child_process, fs, DOM, jQuery, jsonwebtoken
+    rule_version: 1.0.0
+    ruleset_version: 4.9.0
+    change_v4: Rule moi trong v4.1.0 (bo sung do phu, tu phan tich mau bi bo sot tren train v5).
+  patterns:
+  - pattern-either:
+    - pattern: $E.append($X)
+    - pattern: $E.prepend($X)
+    - pattern: $E.after($X)
+    - pattern: $E.before($X)
+    - pattern: $E.replaceWith($X)
+  - pattern-not: $E.$M("...")
+  - pattern-not: $E.$M(document.createTextNode(...))
+  - metavariable-regex:
+      metavariable: $E
+      regex: (?i)^((\$|jquery)\(.*|[\w.$]*(el|elem|element|container|wrapper|div|row|list|table|tbody|body|node|panel|target|parent|box|area|holder|item|li|ul|span|cell|td|tr|html|content|dom))$
+- id: team.php.auth-weak-password-hash
+  languages:
+  - php
+  severity: WARNING
+  message: md5()/sha1() used on a password (audit).
+  metadata:
+    cwe: CWE-916
+    owasp: A02:2021
+    vuln_class: AUTHENTICATION_WEAKNESS
+    confidence: audit
+    severity: high
+    scope: PHP; superglobals ($_GET/$_POST/...), mysqli, PDO, pg_*, include/require
+    rule_version: 1.3.0
+    ruleset_version: 4.9.0
+    change_v472: Giu ten lop cu AUTHENTICATION_WEAKNESS theo quyet dinh cua nhom 2026-10-30 (hoan tac doi ten cua
+      v4.7.0). Pattern khong doi.
+    change_v470: vuln_class AUTHENTICATION_WEAKNESS -> INSECURE_AUTHENTICATION (ten lop theo taxonomy.yml v0.3.0
+      / vector nhan CodeBERT). Logic khong doi.
+    change_v4: Ten bien phai la mot tu ve mat khau ($pass, $user_password), khong khop chuoi con.
+  pattern-either:
+  - patterns:
+    - pattern-either:
+      - pattern: md5($P)
+      - pattern: sha1($P)
+    - metavariable-regex:
+        metavariable: $P
+        regex: (?i)^['"$]?(\w*_)?(pass|password|passwd|pwd|secret)(_\w*)?['"]?$
+  - patterns:
+    - pattern-either:
+      - pattern: md5($ARR[$K])
+      - pattern: sha1($ARR[$K])
+    - metavariable-regex:
+        metavariable: $K
+        regex: (?i)^['"$]?(\w*_)?(pass|password|passwd|pwd|secret)(_\w*)?['"]?$
+- id: team.php.hardcoded-password-compare
+  languages:
+  - php
+  severity: WARNING
+  message: A password or secret is compared with a hardcoded literal.
+  metadata:
+    cwe: CWE-259
+    owasp: A07:2021
+    vuln_class: HARDCODED_CREDENTIALS
+    confidence: audit
+    severity: high
+    scope: PHP; superglobals ($_GET/$_POST/...), mysqli, PDO, pg_*, include/require
+    rule_version: 1.1.0
+    ruleset_version: 4.9.0
+    change_v48: 'high -> audit (severity ERROR -> WARNING). precision mau train 1/5 = 0.20; bao ca so sanh voi chuoi
+      mat na/co (=== ''*****'', === ''true''). Gate ci-2: sast_only.high = BLOCK.'
+    change_v4: Rule moi trong v4.
+  patterns:
+  - pattern-either:
+    - pattern: $P === "$LIT"
+    - pattern: $P == "$LIT"
+    - pattern: '"$LIT" === $P'
+    - pattern: '"$LIT" == $P'
+  - metavariable-regex:
+      metavariable: $P
+      regex: (?i)^\$[\w\[\]'"\->]*(password|passwd|pwd|secret|api_?key)[\w\[\]'"\->]*$
+  - metavariable-regex:
+      metavariable: $LIT
+      regex: ^.{4,}$
+- id: team.php.hardcoded-secret
+  languages:
+  - php
+  severity: WARNING
+  message: A credential is a hardcoded literal.
+  metadata:
+    cwe: CWE-798
+    owasp: A07:2021
+    vuln_class: HARDCODED_CREDENTIALS
+    confidence: audit
+    severity: high
+    scope: PHP; superglobals ($_GET/$_POST/...), mysqli, PDO, pg_*, include/require
+    rule_version: 1.1.0
+    ruleset_version: 4.9.0
+    change_v481: high -> audit (phuong an A, tang high chi giu rule P >= 0.80 tren train). precision mau train v2.6
+      4/9 = 0.44.
+  pattern-either:
+  - patterns:
+    - pattern: $VAR = '$VAL';
+    - metavariable-regex:
+        metavariable: $VAR
+        regex: (?i).*(password|passwd|pwd|secret|api_?key|access_?token|private_?key).*
+    - metavariable-regex:
+        metavariable: $VAL
+        regex: ^.{4,}$
+  - patterns:
+    - pattern: $ARR['$KEY'] = '$VAL';
+    - metavariable-regex:
+        metavariable: $KEY
+        regex: (?i).*(password|passwd|pwd|secret|api_?key|access_?token).*
+    - metavariable-regex:
+        metavariable: $VAL
+        regex: ^.{4,}$
+  - patterns:
+    - pattern: define('$KEY', '$VAL');
+    - metavariable-regex:
+        metavariable: $KEY
+        regex: (?i).*(password|passwd|pwd|secret|api_?key|token).*
+    - metavariable-regex:
+        metavariable: $VAL
+        regex: ^.{4,}$
+  - pattern: new PDO($DSN, $USER, '...')
+  - pattern: mysqli_connect($H, $U, '...', ...)
+- id: team.php.cmdi-taint
+  languages:
+  - php
+  severity: ERROR
+  message: Request data reaches a shell command.
+  metadata:
+    cwe: CWE-78
+    owasp: A03:2021
+    vuln_class: OS_COMMAND_INJECTION
+    confidence: high
+    severity: critical
+    scope: PHP; superglobals ($_GET/$_POST/...), mysqli, PDO, pg_*, include/require
+    rule_version: 1.0.0
+    ruleset_version: 4.9.0
+  mode: taint
+  pattern-sources:
+  - pattern: $_GET
+  - pattern: $_POST
+  - pattern: $_REQUEST
+  - pattern: $_COOKIE
+  - pattern: $_SERVER['QUERY_STRING']
+  - pattern: $_SERVER['REQUEST_URI']
+  - pattern: $_SERVER['HTTP_USER_AGENT']
+  pattern-sinks:
+  - patterns:
+    - pattern-either:
+      - pattern: shell_exec($X, ...)
+      - pattern: exec($X, ...)
+      - pattern: system($X, ...)
+      - pattern: passthru($X, ...)
+      - pattern: popen($X, ...)
+      - pattern: proc_open($X, ...)
+      - pattern: pcntl_exec($X, ...)
+    - focus-metavariable: $X
+  pattern-sanitizers:
+  - pattern: escapeshellarg(...)
+  - pattern: intval(...)
+  - pattern: (int) $X
+- id: team.php.cmd-dynamic
+  languages:
+  - php
+  severity: WARNING
+  message: A shell command is built from a variable (audit).
+  metadata:
+    cwe: CWE-78
+    owasp: A03:2021
+    vuln_class: OS_COMMAND_INJECTION
+    confidence: audit
+    severity: critical
+    scope: PHP; superglobals ($_GET/$_POST/...), mysqli, PDO, pg_*, include/require
+    rule_version: 1.0.0
+    ruleset_version: 4.9.0
+  patterns:
+  - pattern-either:
+    - pattern: shell_exec("..." . $X)
+    - pattern: exec("..." . $X, ...)
+    - pattern: system("..." . $X, ...)
+    - pattern: passthru("..." . $X, ...)
+    - pattern: shell_exec($X)
+  - pattern-not: shell_exec("...")
+  - pattern-not: shell_exec("..." . escapeshellarg($Y))
+  - pattern-not: exec("..." . escapeshellarg($Y), ...)
+  - pattern-not: system("..." . escapeshellarg($Y), ...)
+  - pattern-not: passthru("..." . escapeshellarg($Y), ...)
+- id: team.php.audit.process-api
+  languages:
+  - php
+  severity: WARNING
+  message: A shell or process function receives a non-literal command (audit hint).
+  metadata:
+    cwe: CWE-78
+    owasp: A03:2021
+    vuln_class: OS_COMMAND_INJECTION
+    confidence: audit
+    severity: critical
+    scope: PHP; superglobals ($_GET/$_POST/...), mysqli, PDO, pg_*, include/require
+    rule_version: 1.1.0
+    ruleset_version: 4.9.0
+    change_v43: 'severity INFO -> WARNING (semgrep_tool.md 5.3: severity suy tu confidence audit).'
+    change_v4: Rule moi trong v4.1.0 (bo sung do phu, tu phan tich mau bi bo sot tren train v5).
+  patterns:
+  - pattern-either:
+    - pattern: exec($X, ...)
+    - pattern: shell_exec($X)
+    - pattern: system($X, ...)
+    - pattern: passthru($X, ...)
+    - pattern: popen($X, ...)
+    - pattern: proc_open($X, ...)
+    - pattern: pcntl_exec($X, ...)
+    - pattern: escapeshellcmd($X)
+  - pattern-not: $F("...", ...)
+- id: team.php.path-taint
+  languages:
+  - php
+  severity: WARNING
+  message: Request data is used as a file path or included file.
+  metadata:
+    cwe: CWE-22
+    owasp: A01:2021
+    vuln_class: PATH_TRAVERSAL
+    confidence: audit
+    severity: high
+    scope: PHP; superglobals ($_GET/$_POST/...), mysqli, PDO, pg_*, include/require
+    rule_version: 1.2.0
+    ruleset_version: 4.9.0
+    tier_exception: 'Taint nhung o audit (ngoai le semgrep_tool.md 5.2). Train v5 chi dung lop 7/13 = 0,54: dat
+      nguong audit 0,50, chua dat high 0,80 (TC4). Rot TC5-audit (ban va 10 > ban loi 7) nhung giu vi la rule PHP
+      PATH_TRAVERSAL gan nhu duy nhat; can ra tay cac hit tren train v2.2 truoc khi quyet dinh giu hay tat.'
+    change_v431: Them metadata tier_exception ghi ly do o tang audit (khong doi pattern, khong doi ket qua quet).
+    change_v43: 'Ha high -> audit theo semgrep_tool.md muc 9 / TC4: train v5 dung lop 7/13 = 0,54 < 0,80 (dat nguong
+      audit 0,50). Ngoai le: van rot TC5-audit (ban va 10 > ban loi 7) nhung la rule PHP PATH_TRAVERSAL gan nhu
+      duy nhat con lai. severity ERROR -> WARNING (semgrep_tool.md 5.3: severity suy tu confidence audit).'
+  mode: taint
+  pattern-sources:
+  - pattern: $_GET
+  - pattern: $_POST
+  - pattern: $_REQUEST
+  - pattern: $_COOKIE
+  - pattern: $_SERVER['QUERY_STRING']
+  - pattern: $_SERVER['REQUEST_URI']
+  - pattern: $_SERVER['HTTP_USER_AGENT']
+  pattern-sinks:
+  - patterns:
+    - pattern-either:
+      - pattern: include $X;
+      - pattern: include_once $X;
+      - pattern: require $X;
+      - pattern: require_once $X;
+      - pattern: file_get_contents($X, ...)
+      - pattern: fopen($X, ...)
+      - pattern: readfile($X, ...)
+      - pattern: file($X, ...)
+      - pattern: unlink($X, ...)
+      - pattern: file_put_contents($X, ...)
+      - pattern: copy($X, ...)
+    - focus-metavariable: $X
+  pattern-sanitizers:
+  - pattern: basename(...)
+  - pattern: intval(...)
+- id: team.php.audit.sql-api
+  languages:
+  - php
+  severity: WARNING
+  message: An SQL API receives a dynamic query (audit hint).
+  metadata:
+    cwe: CWE-89
+    owasp: A03:2021
+    vuln_class: SQL_INJECTION
+    confidence: audit
+    severity: critical
+    scope: PHP; superglobals ($_GET/$_POST/...), mysqli, PDO, pg_*, include/require
+    rule_version: 1.2.1
+    ruleset_version: 4.9.0
+    change_v43: 'severity INFO -> WARNING (semgrep_tool.md 5.3: severity suy tu confidence audit).'
+    change_v4: Rule moi trong v4.1.0 (bo sung do phu, tu phan tich mau bi bo sot tren train v5).
+    category: security
+    technology:
+    - php
+    - mysqli
+    - pdo
+    - zend-db
+    - wordpress
+    limitation_tc9: 'Ngoai le TC9 da biet: 4 pattern-not $DB->execute($insert|$update|$select|$delete) dua vao TEN
+      BIEN theo quy uoc query builder Zend; chuoi SQL dat ten $select se bi bo sot. Thay bang dieu kien theo kieu
+      khi co mau.'
+    change_v49: 'Them pattern-not: query builder Zend ($db->execute($insert|$update|$select|$delete)), ->where([mang]),
+      $wpdb->prepare(...) truoc get_*/query, LDAP ->ldap->query. Train v2.8: mau bi bao 314 -> 248, dung lop 65
+      -> 65, ban sau va bi bao 82 -> 35, P 0.21 -> 0.26 (dat TC4 audit >= 0.25). Val v2.8: khong doi (61 / 26).'
+    change_v49_focus: 'focus-metavariable $Q: finding tro dung doi so nguy hiem thay vi ca loi goi/khoi (tieu chi
+      dinh vi dong, nhom duyet 04/12/2026). Tap mau bi bao khong doi (1.2.0 -> 1.2.1).'
+  patterns:
+  - pattern-either:
+    - pattern: $DB->query($Q, ...)
+    - pattern: $DB->exec($Q)
+    - pattern: $DB->get_results($Q, ...)
+    - pattern: $DB->get_row($Q, ...)
+    - pattern: $DB->get_var($Q, ...)
+    - pattern: $DB->get_col($Q, ...)
+    - pattern: mysqli_query($C, $Q, ...)
+    - pattern: mysql_query($Q, ...)
+    - pattern: pg_query($C, $Q)
+    - pattern: $S->where($Q, ...)
+    - patterns:
+      - pattern: $DB->execute($Q, ...)
+      - metavariable-regex:
+          metavariable: $DB
+          regex: (?i)^\$(this->)?(z?db|conn\w*|adapter|pdo|mysqli?|database|\w*_db|dbh)$
+  - metavariable-regex:
+      metavariable: $Q
+      regex: (?s).*\$
+  - pattern-not: $DB->execute($insert)
+  - pattern-not: $DB->execute($update)
+  - pattern-not: $DB->execute($select)
+  - pattern-not: $DB->execute($delete)
+  - pattern-not: $S->where([...], ...)
+  - pattern-not: $S->where(array(...), ...)
+  - pattern-not: $DB->get_results($W->prepare(...), ...)
+  - pattern-not: $DB->get_row($W->prepare(...), ...)
+  - pattern-not: $DB->get_var($W->prepare(...), ...)
+  - pattern-not: $DB->get_col($W->prepare(...), ...)
+  - pattern-not: $DB->query($W->prepare(...), ...)
+  - pattern-not: $T->ldap->query(...)
+  - focus-metavariable: $Q
+- id: team.php.xss-template-request
+  languages:
+  - regex
+  paths:
+    include:
+    - '*.php'
+    - '*.phtml'
+  severity: ERROR
+  message: A PHP template prints request data ($_GET/$_POST/$_REQUEST/$_COOKIE or a request $_SERVER key) directly
+    with <?= / echo / print, without an escaping function.
+  metadata:
+    cwe: CWE-79
+    owasp: A03:2021
+    vuln_class: XSS
+    confidence: high
+    severity: medium
+    scope: PHP template (HTML + <?= ?>, <?php echo ?>); regex rule because Semgrep's PHP parser fails on mixed HTML/PHP
+      fragments (PARSE_ERROR/PARTIAL_PARSE)
+    rule_version: 1.0.0
+    ruleset_version: 4.9.0
+    change_v42: Rule moi trong v4.2.0. Mau PHP XSS bi bo sot tren train v5 phan lon la file template khong parse
+      duoc nen moi rule php (ke ca pattern-regex) deu khong chay. Train v5 - 44 lan bao, 43 dung lop XSS; cap a01
+      train - bao 44 ban loi, 2 ban da va.
+  pattern-regex: <\?(?:=|php\s+(?:echo|print)\b)\s*(?:isset\s*\([^()\n]*\)\s*\?\s*)?(?:['"][^'"\n]*['"]\s*\.\s*)?(?:(?:trim|ltrim|rtrim|ucfirst|ucwords|strtolower|strtoupper|stripslashes|urldecode|rawurldecode|base64_decode|nl2br|substr|str_replace|sprintf)\s*\(\s*)?\(?\s*(?:\$_(?:GET|POST|REQUEST|COOKIE)\b|\$_SERVER\s*\[\s*['"](?:PHP_SELF|REQUEST_URI|QUERY_STRING|HTTP_REFERER|HTTP_USER_AGENT|HTTP_HOST|PATH_INFO))
+- id: team.authentication-weakness
+  languages:
+  - python
+  severity: ERROR
+  message: Authentication or token verification appears to be disabled.
+  metadata:
+    cwe: CWE-287
+    owasp: A07:2021
+    vuln_class: AUTHENTICATION_WEAKNESS
+    confidence: high
+    severity: high
+    scope: Python; Flask, Django, FastAPI, Tornado, DB-API (sqlite3, psycopg2, MySQLdb), SQLAlchemy
+    rule_version: 1.3.0
+    ruleset_version: 4.9.0
+    change_v472: Giu ten lop cu AUTHENTICATION_WEAKNESS theo quyet dinh cua nhom 2026-10-30 (hoan tac doi ten cua
+      v4.7.0). Pattern khong doi.
+    change_v470: vuln_class AUTHENTICATION_WEAKNESS -> INSECURE_AUTHENTICATION (ten lop theo taxonomy.yml v0.3.0
+      / vector nhan CodeBERT). Logic khong doi.
+    change_v43: 'severity WARNING -> ERROR (semgrep_tool.md 5.3: severity suy tu confidence high).'
+  pattern-either:
+  - pattern: 'jwt.decode(..., options={"verify_signature": False}, ...)'
+  - pattern: jwt.decode(..., verify=False, ...)
+  - pattern: jwt.decode(..., algorithms=["none"], ...)
+- id: team.auth-secret-equality
+  languages:
+  - python
+  severity: WARNING
+  message: A secret, token or signature is compared with a plain equality operator.
+  metadata:
+    cwe: CWE-287
+    owasp: A07:2021
+    vuln_class: AUTHENTICATION_WEAKNESS
+    confidence: audit
+    severity: high
+    scope: Python; Flask, Django, FastAPI, Tornado, DB-API (sqlite3, psycopg2, MySQLdb), SQLAlchemy
+    rule_version: 1.3.0
+    ruleset_version: 4.9.0
+    change_v472: Giu ten lop cu AUTHENTICATION_WEAKNESS theo quyet dinh cua nhom 2026-10-30 (hoan tac doi ten cua
+      v4.7.0). Pattern khong doi.
+    change_v470: vuln_class AUTHENTICATION_WEAKNESS -> INSECURE_AUTHENTICATION (ten lop theo taxonomy.yml v0.3.0
+      / vector nhan CodeBERT). Logic khong doi.
+    change_v4: Chi xet bien/thuoc tinh (khong xet bieu thuc goi ham); bo so sanh voi hang so (chuyen sang rule hardcoded-password-compare).
+  patterns:
+  - pattern-either:
+    - pattern: $A == $B
+    - pattern: $A != $B
+  - pattern-not: $A == None
+  - pattern-not: $A != None
+  - pattern-not: $A == "..."
+  - pattern-not: $A != "..."
+  - pattern-not: '"..." == $A'
+  - pattern-not: '"..." != $A'
+  - pattern-not: $A == True
+  - pattern-not: $A == False
+  - pattern-not: $A == 0
+  - metavariable-regex:
+      metavariable: $A
+      regex: (?i)^[\w.\[\]'"]*(password|passwd|token|secret|signature|digest|hmac|api_?key|nonce)[\w.\[\]'"]*$
+- id: team.auth-session-fixation
+  languages:
+  - python
+  severity: WARNING
+  message: A login function stores the user in the session without regenerating it (audit).
+  metadata:
+    cwe: CWE-384
+    owasp: A07:2021
+    vuln_class: AUTHENTICATION_WEAKNESS
+    confidence: audit
+    severity: high
+    scope: Python; Flask, Django, FastAPI, Tornado, DB-API (sqlite3, psycopg2, MySQLdb), SQLAlchemy
+    rule_version: 1.2.0
+    ruleset_version: 4.9.0
+    change_v472: Giu ten lop cu AUTHENTICATION_WEAKNESS theo quyet dinh cua nhom 2026-10-30 (hoan tac doi ten cua
+      v4.7.0). Pattern khong doi.
+    change_v470: vuln_class AUTHENTICATION_WEAKNESS -> INSECURE_AUTHENTICATION (ten lop theo taxonomy.yml v0.3.0
+      / vector nhan CodeBERT). Logic khong doi.
+  patterns:
+  - pattern-inside: "def $FUNC(...):\n  ...\n"
+  - metavariable-regex:
+      metavariable: $FUNC
+      regex: (?i).*(login|log_in|signin|sign_in|authenticate).*
+  - pattern: session[$KEY] = $VALUE
+  - pattern-not-inside: 'session.clear()
+
+      ...
+
+      '
+  - pattern-not-inside: '$REQ.session.cycle_key()
+
+      ...
+
+      '
+  - pattern-not-inside: 'session.regenerate()
+
+      ...
+
+      '
+- id: team.auth-weak-password-hash
+  languages:
+  - python
+  severity: WARNING
+  message: A fast/broken hash is applied to a password (audit).
+  metadata:
+    cwe: CWE-916
+    owasp: A02:2021
+    vuln_class: AUTHENTICATION_WEAKNESS
+    confidence: audit
+    severity: high
+    scope: Python; Flask, Django, FastAPI, Tornado, DB-API (sqlite3, psycopg2, MySQLdb), SQLAlchemy
+    rule_version: 1.2.0
+    ruleset_version: 4.9.0
+    change_v472: Giu ten lop cu AUTHENTICATION_WEAKNESS theo quyet dinh cua nhom 2026-10-30 (hoan tac doi ten cua
+      v4.7.0). Pattern khong doi.
+    change_v470: vuln_class AUTHENTICATION_WEAKNESS -> INSECURE_AUTHENTICATION (ten lop theo taxonomy.yml v0.3.0
+      / vector nhan CodeBERT). Logic khong doi.
+  patterns:
+  - pattern-either:
+    - pattern: hashlib.md5($X, ...)
+    - pattern: hashlib.sha1($X, ...)
+    - pattern: hashlib.md5($X.encode(...))
+    - pattern: hashlib.sha1($X.encode(...))
+  - metavariable-regex:
+      metavariable: $X
+      regex: (?i).*(pass|pwd|secret).*
+- id: team.hardcoded-auth-header
+  languages:
+  - python
+  severity: ERROR
+  message: An Authorization header or signing key is a hardcoded literal.
+  metadata:
+    cwe: CWE-798
+    owasp: A07:2021
+    vuln_class: HARDCODED_CREDENTIALS
+    confidence: high
+    severity: high
+    scope: Python; Flask, Django, FastAPI, Tornado, DB-API (sqlite3, psycopg2, MySQLdb), SQLAlchemy
+    rule_version: 1.2.0
+    ruleset_version: 4.9.0
+    change_v461: regex tho -> pattern AST (regex khop ca chuoi/comment; bao sai tang high khi quet repo that, p2_demo_2026-10-26).
+    change_v43: 'severity WARNING -> ERROR (semgrep_tool.md 5.3: severity suy tu confidence high).'
+  pattern-either:
+  - patterns:
+    - pattern-either:
+      - pattern: '{..., "Authorization": "$VAL", ...}'
+      - pattern: $H["Authorization"] = "$VAL"
+    - metavariable-regex:
+        metavariable: $VAL
+        regex: (?i)^["']?(?:Bearer|Basic|Token)\s+[A-Za-z0-9._~+/=-]{8,}["']?$
+  - pattern: jwt.encode($PAYLOAD, "...", ...)
+  - pattern: hmac.new("...", ...)
+- id: team.hardcoded-credentials
+  languages:
+  - python
+  severity: ERROR
+  message: A credential-like variable appears to contain a hardcoded string.
+  metadata:
+    cwe: CWE-798
+    owasp: A07:2021
+    vuln_class: HARDCODED_CREDENTIALS
+    confidence: high
+    severity: high
+    scope: Python; Flask, Django, FastAPI, Tornado, DB-API (sqlite3, psycopg2, MySQLdb), SQLAlchemy
+    rule_version: 1.3.1
+    ruleset_version: 4.9.0
+    change_v471: 'Bo qua gia tri gia/placeholder khi $VAL khop nguyen chuoi (secret, password, test, root, abc123,
+      your ..., <...>, ${...}, ten khoa dang client.key.password). Do tren train v2.2 (proxy regex, creddata): bo
+      27/36 mau am bi bao high, khong mat mau duong nao (0/106). Chua do bang Semgrep.'
+    change_v461: regex tho -> pattern AST (regex khop ca chuoi/comment; bao sai tang high khi quet repo that, p2_demo_2026-10-26).
+    change_v43: 'severity WARNING -> ERROR (semgrep_tool.md 5.3: severity suy tu confidence high).'
+    change_v49_focus: 'focus-metavariable $VAL: finding tro dung doi so nguy hiem thay vi ca loi goi/khoi (tieu
+      chi dinh vi dong, nhom duyet 04/12/2026). Tap mau bi bao khong doi (1.3.0 -> 1.3.1).'
+  patterns:
+  - pattern-either:
+    - pattern: $NAME = "$VAL"
+    - pattern: $OBJ.$NAME = "$VAL"
+    - pattern: $F(..., $NAME="$VAL", ...)
+    - pattern: '{..., "$NAME": "$VAL", ...}'
+  - metavariable-regex:
+      metavariable: $NAME
+      regex: (?i)^["']?\w*(?:password|passwd|pwd|secret|api[_-]?key|access[_-]?token|auth[_-]?token|private[_-]?key)\w*["']?$
+  - metavariable-regex:
+      metavariable: $VAL
+      regex: (?i)^(?!["\']?(?:secret|password|passwd|pass|test|root|admin|changeme|abc123|foobar|dummy[\w-]*|your[
+        _-][\w -]*|example[\w-]*|sample[\w-]*|token|client[ _]key|client[ _]secret|access_key_id|secret_access_key|secret_key|access_token|refresh_token|client_secret|<[^<>]+>|\$\{[^{}]+\}|\{\{[^{}]+\}\}|[a-z]+(?:\.[a-z]+)+)["\']?$)["']?[^\s"']{4,}["']?$
+  - focus-metavariable: $VAL
+- id: team.py.hardcoded-password-compare
+  languages:
+  - python
+  severity: ERROR
+  message: A password or secret is compared with a hardcoded literal.
+  metadata:
+    cwe: CWE-259
+    owasp: A07:2021
+    vuln_class: HARDCODED_CREDENTIALS
+    confidence: high
+    severity: high
+    scope: Python; Flask, Django, FastAPI, Tornado, DB-API (sqlite3, psycopg2, MySQLdb), SQLAlchemy
+    rule_version: 1.0.0
+    ruleset_version: 4.9.0
+    change_v4: Rule moi trong v4.
+  patterns:
+  - pattern-either:
+    - pattern: $P == "$LIT"
+    - pattern: '"$LIT" == $P'
+  - metavariable-regex:
+      metavariable: $P
+      regex: (?i)^[\w.\[\]'"]*(password|passwd|pwd|secret|api_?key)[\w.\[\]'"]*$
+  - metavariable-regex:
+      metavariable: $LIT
+      regex: ^.{4,}$
+- id: team.os-command-injection
+  languages:
+  - python
+  severity: WARNING
+  message: A shell command is constructed or invoked through an unsafe API.
+  metadata:
+    cwe: CWE-78
+    owasp: A03:2021
+    vuln_class: OS_COMMAND_INJECTION
+    confidence: audit
+    severity: critical
+    scope: Python; Flask, Django, FastAPI, Tornado, DB-API (sqlite3, psycopg2, MySQLdb), SQLAlchemy
+    rule_version: 1.4.0
+    ruleset_version: 4.9.0
+    change_v481: 'high -> audit (phuong an A, tang high chi giu rule P >= 0.80 tren train). precision mau train
+      v2.6 12/23 = 0.52; doc tay 13 mau am: 11 rule bao nham (sanitizer o dong tren: sanitizeInput, quote, secure_filename),
+      1 loi that, 1 chua ro (DOC_TAY_high_os_sql.md).'
+    change_v461: Bo nhanh regex tho subprocess shell=True (da co pattern AST subprocess.$F(..., shell=True, ...)).
+    change_v43: 'severity WARNING -> ERROR (semgrep_tool.md 5.3: severity suy tu confidence high).'
+    change_v4: Bo qua lenh la hang chuoi (vi du os.system("service nginx restart")).
+  patterns:
+  - pattern-either:
+    - pattern: os.system($COMMAND)
+    - pattern: os.popen($COMMAND, ...)
+    - pattern: subprocess.$F(..., shell=True, ...)
+    - pattern: commands.getoutput(...)
+    - patterns:
+      - pattern: os.$EXEC(...)
+      - metavariable-regex:
+          metavariable: $EXEC
+          regex: ^(?:exec[lv]p?e?|spawn[lv]p?e?)$
+  - pattern-not: os.system("...")
+  - pattern-not: os.popen("...", ...)
+  - pattern-not: subprocess.$F("...", ..., shell=True, ...)
+  - pattern-not: subprocess.$F(["..."], ..., shell=True, ...)
+- id: team.os-command-string-building
+  languages:
+  - python
+  severity: WARNING
+  message: A process command is built from interpolated strings.
+  metadata:
+    cwe: CWE-78
+    owasp: A03:2021
+    vuln_class: OS_COMMAND_INJECTION
+    confidence: audit
+    severity: critical
+    scope: Python; Flask, Django, FastAPI, Tornado, DB-API (sqlite3, psycopg2, MySQLdb), SQLAlchemy
+    rule_version: 1.2.0
+    ruleset_version: 4.9.0
+    change_v481: high -> audit (phuong an A, tang high chi giu rule P >= 0.80 tren train). precision mau train v2.6
+      4/10 = 0.40.
+    change_v43: 'severity WARNING -> ERROR (semgrep_tool.md 5.3: severity suy tu confidence high).'
+  pattern-either:
+  - pattern: subprocess.$F(f"...", ...)
+  - pattern: subprocess.$F("..." % $X, ...)
+  - pattern: subprocess.$F("...".format(...), ...)
+  - pattern: subprocess.$F("..." + $X, ...)
+  - pattern: shlex.split(f"...", ...)
+  - pattern: shlex.split("..." % $X, ...)
+  - pattern: shlex.split("...".format(...), ...)
+- id: team.py.cmdi-taint
+  languages:
+  - python
+  severity: ERROR
+  message: Request data reaches a shell command.
+  metadata:
+    cwe: CWE-78
+    owasp: A03:2021
+    vuln_class: OS_COMMAND_INJECTION
+    confidence: high
+    severity: critical
+    scope: Python; Flask, Django, FastAPI, Tornado, DB-API (sqlite3, psycopg2, MySQLdb), SQLAlchemy
+    rule_version: 1.0.0
+    ruleset_version: 4.9.0
+    change_v4: Rule moi trong v4.
+  mode: taint
+  pattern-sources:
+  - pattern: flask.request.args
+  - pattern: flask.request.form
+  - pattern: flask.request.values
+  - pattern: flask.request.cookies
+  - pattern: flask.request.headers
+  - pattern: flask.request.get_json(...)
+  - pattern: flask.request.json
+  - pattern: request.args
+  - pattern: request.form
+  - pattern: request.values
+  - pattern: request.cookies
+  - pattern: request.json
+  - pattern: request.GET
+  - pattern: request.POST
+  - pattern: request.COOKIES
+  - pattern: request.query_params
+  - pattern: request.path_params
+  pattern-sinks:
+  - pattern-either:
+    - pattern: os.system(...)
+    - pattern: os.popen(...)
+    - pattern: subprocess.$F(..., shell=True, ...)
+    - pattern: commands.getoutput(...)
+  pattern-sanitizers:
+  - pattern: shlex.quote(...)
+  - pattern: pipes.quote(...)
+  - pattern: int(...)
+  - patterns:
+    - pattern-either:
+      - pattern: $F(...)
+      - pattern: $O.$F(...)
+    - metavariable-regex:
+        metavariable: $F
+        regex: (?i)^(validate|sanitize|sanitise|escape|clean|is_?valid)\w*$
+- id: team.audit.process-api
+  languages:
+  - python
+  severity: WARNING
+  message: A process/shell API is used (audit hint).
+  metadata:
+    cwe: CWE-78
+    owasp: A03:2021
+    vuln_class: OS_COMMAND_INJECTION
+    confidence: audit
+    severity: critical
+    scope: Python; Flask, Django, FastAPI, Tornado, DB-API (sqlite3, psycopg2, MySQLdb), SQLAlchemy
+    rule_version: 1.3.0
+    ruleset_version: 4.9.0
+    change_v43: 'severity INFO -> WARNING (semgrep_tool.md 5.3: severity suy tu confidence audit).'
+    change_v4: Bo lenh la hang chuoi (khong the bi chen du lieu).
+    change_v49: 'Chi xet ham chay tien trinh cua subprocess (Popen/run/call/check_call/check_output/getoutput/getstatusoutput),
+      bo shlex.split (khong chay lenh) va subprocess.CalledProcessError; bo goi bang danh sach tham so [...] khong
+      co shell=True (khong qua shell nen khong chen lenh duoc). Train v2.8: xem reports/v490_siet_2_rule_2026-12-04.md.'
+  patterns:
+  - pattern-either:
+    - patterns:
+      - pattern-either:
+        - patterns:
+          - pattern: subprocess.$F(...)
+          - pattern-not: subprocess.$F([...], ...)
+        - pattern: subprocess.$F([...], ..., shell=True, ...)
+      - metavariable-regex:
+          metavariable: $F
+          regex: ^(Popen|run|call|check_call|check_output|getoutput|getstatusoutput)$
+    - pattern: os.system(...)
+    - pattern: os.popen(...)
+    - pattern: os.spawnv(...)
+    - pattern: pexpect.spawn(...)
+  - pattern-not: os.system("...")
+  - pattern-not: os.popen("...", ...)
+  - pattern-not: subprocess.$F("...", ...)
+- id: team.path-request-taint
+  languages:
+  - python
+  severity: WARNING
+  message: Request data is used as a file system path.
+  metadata:
+    cwe: CWE-22
+    owasp: A01:2021
+    vuln_class: PATH_TRAVERSAL
+    confidence: audit
+    severity: high
+    scope: Python; Flask, Django, FastAPI, Tornado, DB-API (sqlite3, psycopg2, MySQLdb), SQLAlchemy
+    rule_version: 1.1.0
+    ruleset_version: 4.9.0
+    change_v48: 'high -> audit (severity ERROR -> WARNING). precision mau train 1/5 = 0.20; 6/8 finding high tren
+      mau am la os.path.join voi bien thuong. Gate ci-2: sast_only.high = BLOCK.'
+    tier_exception: 'Taint giu nguyen nhung ha audit tu v4.8.0: precision mau train v2.6 chi 0.20, Gate ci-2 chan
+      build voi moi finding high.'
+  mode: taint
+  pattern-sources:
+  - pattern: request.args
+  - pattern: request.form
+  - pattern: request.values
+  - pattern: request.files
+  - pattern: request.GET
+  - pattern: request.POST
+  - pattern: request.path_params
+  - pattern: request.query_params
+  - pattern: request.match_info
+  pattern-sinks:
+  - patterns:
+    - pattern-either:
+      - pattern: open($X, ...)
+      - pattern: send_file($X, ...)
+      - pattern: FileResponse($X, ...)
+      - pattern: os.path.join($BASE, ..., $X, ...)
+      - pattern: os.remove($X)
+      - pattern: os.unlink($X)
+      - pattern: shutil.rmtree($X, ...)
+      - pattern: Path($X, ...)
+    - focus-metavariable: $X
+  pattern-sanitizers:
+  - pattern: os.path.basename(...)
+  - pattern: secure_filename(...)
+  - pattern: safe_join(...)
+  - pattern: int(...)
+- id: team.path-traversal
+  languages:
+  - python
+  severity: ERROR
+  message: A user-controlled path may reach a filesystem operation.
+  metadata:
+    cwe: CWE-22
+    owasp: A01:2021
+    vuln_class: PATH_TRAVERSAL
+    confidence: high
+    severity: high
+    scope: Python; Flask, Django, FastAPI, Tornado, DB-API (sqlite3, psycopg2, MySQLdb), SQLAlchemy
+    rule_version: 1.2.0
+    ruleset_version: 4.9.0
+    change_v461: regex tho -> pattern AST (regex khop ca chuoi/comment; bao sai tang high khi quet repo that, p2_demo_2026-10-26).
+    change_v43: 'severity WARNING -> ERROR (semgrep_tool.md 5.3: severity suy tu confidence high).'
+  patterns:
+  - pattern: $F(..., <... request.$A ...>, ...)
+  - metavariable-regex:
+      metavariable: $F
+      regex: (?:^|\.)(?:open|Path|send_file|send_from_directory|FileResponse|serve_file|join)$
+  - metavariable-regex:
+      metavariable: $A
+      regex: ^(?:args|form|values|json|files|GET|POST|path_params|query_params|match_info)$
+- id: team.archive-extract-all
+  languages:
+  - python
+  severity: WARNING
+  message: Archive members are extracted without filtering their paths.
+  metadata:
+    cwe: CWE-22
+    owasp: A01:2021
+    vuln_class: PATH_TRAVERSAL
+    confidence: audit
+    severity: high
+    scope: Python; Flask, Django, FastAPI, Tornado, DB-API (sqlite3, psycopg2, MySQLdb), SQLAlchemy
+    rule_version: 1.0.0
+    ruleset_version: 4.9.0
+  patterns:
+  - pattern-either:
+    - pattern: $ARCHIVE.extractall(...)
+    - pattern: $ARCHIVE.extractfile(...)
+  - pattern-not: $ARCHIVE.extractall(..., filter=$F, ...)
+- id: team.py.audit.pathlib-api
+  languages:
+  - python
+  severity: WARNING
+  message: A pathlib/shutil/os file operation receives a non-literal path (audit hint).
+  metadata:
+    cwe: CWE-22
+    owasp: A01:2021
+    vuln_class: PATH_TRAVERSAL
+    confidence: audit
+    severity: high
+    scope: Python; Flask, Django, FastAPI, Tornado, DB-API (sqlite3, psycopg2, MySQLdb), SQLAlchemy
+    rule_version: 1.1.0
+    ruleset_version: 4.9.0
+    change_v43: 'severity INFO -> WARNING (semgrep_tool.md 5.3: severity suy tu confidence audit).'
+    change_v4: Rule moi trong v4.1.0 (bo sung do phu, tu phan tich mau bi bo sot tren train v5).
+  patterns:
+  - pattern-either:
+    - pattern: pathlib.Path($P, ...)
+    - pattern: Path($P, ...)
+    - pattern: shutil.move($A, $P)
+    - pattern: os.rename($A, $P)
+    - pattern: os.replace($A, $P)
+    - pattern: tarfile.open($P, ...)
+    - pattern: zipfile.ZipFile($P, ...)
+  - pattern-not: pathlib.Path("...", ...)
+  - pattern-not: Path("...", ...)
+  - pattern-not: Path(__file__, ...)
+  - pattern-not: pathlib.Path(__file__, ...)
+  - pattern-not: Path()
+- id: team.py.sqli-taint
+  languages:
+  - python
+  severity: ERROR
+  message: Request data reaches an SQL query string.
+  metadata:
+    cwe: CWE-89
+    owasp: A03:2021
+    vuln_class: SQL_INJECTION
+    confidence: high
+    severity: critical
+    scope: Python; Flask, Django, FastAPI, Tornado, DB-API (sqlite3, psycopg2, MySQLdb), SQLAlchemy
+    rule_version: 1.0.0
+    ruleset_version: 4.9.0
+    change_v4: Rule moi trong v4.
+  mode: taint
+  pattern-sources:
+  - pattern: flask.request.args
+  - pattern: flask.request.form
+  - pattern: flask.request.values
+  - pattern: flask.request.cookies
+  - pattern: flask.request.headers
+  - pattern: flask.request.get_json(...)
+  - pattern: flask.request.json
+  - pattern: request.args
+  - pattern: request.form
+  - pattern: request.values
+  - pattern: request.cookies
+  - pattern: request.json
+  - pattern: request.GET
+  - pattern: request.POST
+  - pattern: request.COOKIES
+  - pattern: request.query_params
+  - pattern: request.path_params
+  pattern-sinks:
+  - patterns:
+    - pattern-either:
+      - pattern: $C.execute($Q, ...)
+      - pattern: $C.executemany($Q, ...)
+      - pattern: $C.executescript($Q)
+      - pattern: $M.objects.raw($Q, ...)
+      - pattern: RawSQL($Q, ...)
+      - pattern: text($Q)
+    - focus-metavariable: $Q
+  pattern-sanitizers:
+  - pattern: int(...)
+  - pattern: float(...)
+  - patterns:
+    - pattern-either:
+      - pattern: $F(...)
+      - pattern: $O.$F(...)
+    - metavariable-regex:
+        metavariable: $F
+        regex: (?i)^(validate|sanitize|sanitise|escape|clean|is_?valid)\w*$
+- id: team.sql-injection
+  languages:
+  - python
+  severity: WARNING
+  message: SQL query appears to use dynamic string construction.
+  metadata:
+    cwe: CWE-89
+    owasp: A03:2021
+    vuln_class: SQL_INJECTION
+    confidence: audit
+    severity: critical
+    scope: Python; Flask, Django, FastAPI, Tornado, DB-API (sqlite3, psycopg2, MySQLdb), SQLAlchemy
+    rule_version: 1.3.0
+    ruleset_version: 4.9.0
+    change_v481: 'high -> audit (phuong an A, tang high chi giu rule P >= 0.80 tren train). precision mau train
+      v2.6 3/5 = 0.60; doc tay 2 mau am: ca 2 rule bao nham (%d, replace dau nhay).'
+    change_v461: regex tho -> pattern AST (regex khop ca chuoi/comment; bao sai tang high khi quet repo that, p2_demo_2026-10-26).
+    change_v43: 'severity WARNING -> ERROR (semgrep_tool.md 5.3: severity suy tu confidence high).'
+  patterns:
+  - pattern-either:
+    - pattern: $OBJ.$EXEC(<... f"...{$X}..." ...>, ...)
+    - pattern: $OBJ.$EXEC(<... "..." % $X ...>, ...)
+    - pattern: $OBJ.$EXEC(<... "..." + $X ...>, ...)
+    - pattern: $OBJ.$EXEC(<... "...".format(...) ...>, ...)
+    - pattern: $EXEC(<... f"...{$X}..." ...>, ...)
+    - pattern: $EXEC(<... "..." % $X ...>, ...)
+    - pattern: $EXEC(<... "..." + $X ...>, ...)
+    - pattern: $EXEC(<... "...".format(...) ...>, ...)
+  - metavariable-regex:
+      metavariable: $EXEC
+      regex: ^(?:execute|executemany|executescript|raw|extra|text)$
+- id: team.audit.sql-api
+  languages:
+  - python
+  severity: WARNING
+  message: SQL execution API used (audit hint).
+  metadata:
+    cwe: CWE-89
+    owasp: A03:2021
+    vuln_class: SQL_INJECTION
+    confidence: audit
+    severity: critical
+    scope: Python; Flask, Django, FastAPI, Tornado, DB-API (sqlite3, psycopg2, MySQLdb), SQLAlchemy
+    rule_version: 1.2.0
+    ruleset_version: 4.9.0
+    change_v43: 'severity INFO -> WARNING (semgrep_tool.md 5.3: severity suy tu confidence audit).'
+    change_v4: Chi xet doi tuong ten giong DB (cursor/conn/db/session/engine) va bo cau truy van hang chuoi.
+  pattern-either:
+  - patterns:
+    - pattern-either:
+      - pattern: $C.execute($Q, ...)
+      - pattern: $C.executemany($Q, ...)
+      - pattern: $C.executescript($Q)
+    - pattern-not: $C.execute("...", ...)
+    - pattern-not: $C.executemany("...", ...)
+    - metavariable-regex:
+        metavariable: $C
+        regex: (?i)^(self\.)?(\w*cur\w*|\w*conn\w*|\w*db\w*|\w*session\w*|\w*engine\w*|c)$
+  - pattern: $M.objects.raw($Q, ...)
+  - pattern: $QS.extra(...)
+  - pattern: RawSQL($Q, ...)
+  - pattern: text($Q)
+- id: team.sql-string-building
+  languages:
+  - python
+  severity: WARNING
+  message: SQL text is built by interpolating or concatenating values.
+  metadata:
+    cwe: CWE-89
+    owasp: A03:2021
+    vuln_class: SQL_INJECTION
+    confidence: audit
+    severity: critical
+    scope: Python; Flask, Django, FastAPI, Tornado, DB-API (sqlite3, psycopg2, MySQLdb), SQLAlchemy
+    rule_version: 1.0.0
+    ruleset_version: 4.9.0
+  pattern-regex: (?i)(?:\bf"[^"\n]*\b(?:select\s|insert\s+into|delete\s+from|update\s+\S+\s+set|where\s|order\s+by|group\s+by|values\s*\(|join\s)[^"\n]*\{|\bf'[^'\n]*\b(?:select\s|insert\s+into|delete\s+from|update\s+\S+\s+set|where\s|order\s+by|group\s+by|values\s*\(|join\s)[^'\n]*\{|"[^"\n]*\b(?:select\s|insert\s+into|delete\s+from|update\s+\S+\s+set|where\s|order\s+by|group\s+by|values\s*\(|join\s)[^"\n]*"\s*(?:%\s*[\w(]|\+\s*[\w(]|\.format\s*\()|'[^'\n]*\b(?:select\s|insert\s+into|delete\s+from|update\s+\S+\s+set|where\s|order\s+by|group\s+by|values\s*\(|join\s)[^'\n]*'\s*(?:%\s*[\w(]|\+\s*[\w(]|\.format\s*\())
+- id: team.py.xss-taint
+  languages:
+  - python
+  severity: WARNING
+  message: Request data is returned as HTML without escaping.
+  metadata:
+    cwe: CWE-79
+    owasp: A03:2021
+    vuln_class: XSS
+    confidence: audit
+    severity: medium
+    scope: Python; Flask, Django, FastAPI, Tornado, DB-API (sqlite3, psycopg2, MySQLdb), SQLAlchemy
+    rule_version: 1.1.0
+    ruleset_version: 4.9.0
+    change_v481: high -> audit (phuong an A, tang high chi giu rule P >= 0.80 tren train). precision mau train v2.6
+      5/9 = 0.56; val 1/4.
+    tier_exception: 'Taint giu nguyen nhung ha audit tu v4.8.1: precision mau train v2.6 chi 0.56, Gate ci-2 chan
+      build voi moi finding high.'
+    change_v4: Rule moi trong v4.
+  mode: taint
+  pattern-sources:
+  - pattern: flask.request.args
+  - pattern: flask.request.form
+  - pattern: flask.request.values
+  - pattern: flask.request.cookies
+  - pattern: flask.request.headers
+  - pattern: flask.request.get_json(...)
+  - pattern: flask.request.json
+  - pattern: request.args
+  - pattern: request.form
+  - pattern: request.values
+  - pattern: request.cookies
+  - pattern: request.json
+  - pattern: request.GET
+  - pattern: request.POST
+  - pattern: request.COOKIES
+  - pattern: request.query_params
+  - pattern: request.path_params
+  pattern-sinks:
+  - pattern-either:
+    - pattern: HttpResponse(...)
+    - pattern: make_response(...)
+    - pattern: render_template_string(...)
+    - pattern: Markup(...)
+    - pattern: mark_safe(...)
+    - pattern: self.write(...)
+  pattern-sanitizers:
+  - pattern: escape(...)
+  - pattern: html.escape(...)
+  - pattern: markupsafe.escape(...)
+  - pattern: bleach.clean(...)
+  - pattern: int(...)
+  - pattern: json.dumps(...)
+  - pattern: render_template(...)
+  - patterns:
+    - pattern-either:
+      - pattern: $F(...)
+      - pattern: $O.$F(...)
+    - metavariable-regex:
+        metavariable: $F
+        regex: (?i)^(validate|sanitize|sanitise|escape|clean|is_?valid)\w*$
+- id: team.xss-response-formatting
+  languages:
+  - python
+  severity: ERROR
+  message: An HTTP response body is built by formatting values directly.
+  metadata:
+    cwe: CWE-79
+    owasp: A03:2021
+    vuln_class: XSS
+    confidence: high
+    severity: medium
+    scope: Python; Flask, Django, FastAPI, Tornado, DB-API (sqlite3, psycopg2, MySQLdb), SQLAlchemy
+    rule_version: 1.1.0
+    ruleset_version: 4.9.0
+    change_v43: 'severity WARNING -> ERROR (semgrep_tool.md 5.3: severity suy tu confidence high).'
+  pattern-either:
+  - pattern: HttpResponse("..." % $X, ...)
+  - pattern: HttpResponse("...".format(...), ...)
+  - pattern: HttpResponse(f"...", ...)
+  - pattern: HttpResponse($A + $B, ...)
+  - pattern: make_response("..." % $X, ...)
+  - pattern: make_response(f"...", ...)
+  - pattern: make_response($A + $B, ...)
+- id: team.xss-unsafe-html
+  languages:
+  - python
+  severity: WARNING
+  message: Potentially untrusted content is inserted into HTML without escaping.
+  metadata:
+    cwe: CWE-79
+    owasp: A03:2021
+    vuln_class: XSS
+    confidence: audit
+    severity: medium
+    scope: Python; Flask, Django, FastAPI, Tornado, DB-API (sqlite3, psycopg2, MySQLdb), SQLAlchemy
+    rule_version: 1.2.0
+    ruleset_version: 4.9.0
+    change_v48: high -> audit (severity ERROR -> WARNING). precision mau train 32/46 = 0.70, val 1/6 = 0.17. Ban
+      va escape o cho khac roi van goi mark_safe(...); them pattern-not cho doi so hang/format_html/escape chi bot
+      4/14 mau am train. Gate ci-2 cho sast_only.high = BLOCK nen moi bao nham la mot lan chan build oan.
+    change_v43: 'severity WARNING -> ERROR (semgrep_tool.md 5.3: severity suy tu confidence high).'
+  pattern-either:
+  - pattern: mark_safe($VALUE)
+  - pattern: Markup($VALUE)
+  - pattern: SafeString($VALUE)
+  - pattern: render_template_string($VALUE)
+  - pattern: jinja2.Environment(..., autoescape=False, ...)
+  - pattern: Environment(..., autoescape=False, ...)
+- id: team.xss-html-string-building
+  languages:
+  - python
+  severity: WARNING
+  message: HTML markup is built by interpolating or concatenating values.
+  metadata:
+    cwe: CWE-79
+    owasp: A03:2021
+    vuln_class: XSS
+    confidence: audit
+    severity: medium
+    scope: Python; Flask, Django, FastAPI, Tornado, DB-API (sqlite3, psycopg2, MySQLdb), SQLAlchemy
+    rule_version: 1.0.0
+    ruleset_version: 4.9.0
+  pattern-regex: (?i)(?:\bf"[^"\n]*<\/?[a-z][a-z0-9]*[\s>/][^"\n]*\{|\bf'[^'\n]*<\/?[a-z][a-z0-9]*[\s>/][^'\n]*\{|"[^"\n]*<\/?[a-z][a-z0-9]*[\s>/][^"\n]*"\s*(?:%\s*[\w(]|\+\s*[\w(]|\.format\s*\()|'[^'\n]*<\/?[a-z][a-z0-9]*[\s>/][^'\n]*'\s*(?:%\s*[\w(]|\+\s*[\w(]|\.format\s*\()|[\w)\]]\s*\+\s*[\"']\s*<\/[a-z])
+- id: team.py.xss-jinja-autoescape-default
+  languages:
+  - python
+  severity: WARNING
+  message: A Jinja2 environment/template is created without autoescape (Jinja2 default is off) (audit).
+  metadata:
+    cwe: CWE-79
+    owasp: A03:2021
+    vuln_class: XSS
+    confidence: audit
+    severity: medium
+    scope: Python; Flask, Django, FastAPI, Tornado, DB-API (sqlite3, psycopg2, MySQLdb), SQLAlchemy
+    rule_version: 1.0.0
+    ruleset_version: 4.9.0
+    change_v4: Rule moi trong v4.1.0 (bo sung do phu, tu phan tich mau bi bo sot tren train v5).
+  pattern-either:
+  - patterns:
+    - pattern-either:
+      - pattern: jinja2.Environment(...)
+      - pattern: Environment(...)
+    - pattern-not: jinja2.Environment(..., autoescape=$A, ...)
+    - pattern-not: Environment(..., autoescape=$A, ...)
+  - pattern: jinja2.Template(...)
+- id: team.py.audit.response-body
+  languages:
+  - python
+  severity: WARNING
+  message: An HTTP response body is built from a non-literal value (audit hint).
+  metadata:
+    cwe: CWE-79
+    owasp: A03:2021
+    vuln_class: XSS
+    confidence: audit
+    severity: medium
+    scope: Python; Flask, Django, FastAPI, Tornado, DB-API (sqlite3, psycopg2, MySQLdb), SQLAlchemy
+    rule_version: 1.1.0
+    ruleset_version: 4.9.0
+    change_v43: 'severity INFO -> WARNING (semgrep_tool.md 5.3: severity suy tu confidence audit).'
+    change_v4: Rule moi trong v4.1.0 (bo sung do phu, tu phan tich mau bi bo sot tren train v5).
+  patterns:
+  - pattern-either:
+    - pattern: flask.Response($X, ...)
+    - pattern: Response($X, ...)
+    - pattern: web.Response(..., text=$X, ...)
+    - pattern: web.Response(..., body=$X, ...)
+  - pattern-not: Response("...", ...)
+  - pattern-not: flask.Response("...", ...)
+  - pattern-not: Response(json.dumps(...), ...)
+  - pattern-not: flask.Response(json.dumps(...), ...)
+  - pattern-not: web.Response(..., text="...", ...)

@@ -1,0 +1,131 @@
+{
+  "started_at": "2026-11-30T07:47:53+00:00",
+  "machines": {
+    "pipeline": {
+      "at": "2026-12-08T08:35:15+00:00",
+      "reachable": true,
+      "values": {
+        "host": "pipeline",
+        "docker": "active",
+        "worker_service": "inactive",
+        "codebert": "gpu_ok cuda GRID_P40-2Q sha=6da4f04efc5e",
+        "model": "V27b",
+        "inbox": "0",
+        "disk_free": "47G"
+      },
+      "error": null
+    },
+    "dataset": {
+      "at": "2026-12-08T08:35:16+00:00",
+      "reachable": true,
+      "values": {
+        "host": "dataset",
+        "postgresql": "active",
+        "disk_free": "48G"
+      },
+      "error": null
+    }
+  },
+  "queue": {
+    "queued": 0,
+    "checked_at": "2026-12-08T08:35:56+00:00",
+    "error": null
+  },
+  "last_dispatch": {
+    "at": "2026-12-08T08:32:38+00:00",
+    "job_id": 217,
+    "job_type": "security_scan",
+    "zip_with_job": true,
+    "exit_code": 0,
+    "output": "job_217_received",
+    "error": null
+  },
+  "storage": {
+    "at": "2026-12-08T08:34:32+00:00",
+    "datasets": {
+      "releases_dir": "/home/dataset/whitesec-data/datasets",
+      "latest": "v2.8",
+      "releases": [
+        {
+          "version": "v2.2",
+          "samples": 10044,
+          "sha256": "b3196883154c6fcf2a530941b7bb83580f4f83cf5abd5c614e035edffff4a788",
+          "latest": false
+        },
+        {
+          "version": "v2.4",
+          "samples": 10986,
+          "sha256": "a5042594c3782f4803db1b237e2c3aad01ef2d3ca505877758fda75d8f14e1dd",
+          "latest": false
+        },
+        {
+          "version": "v2.6",
+          "samples": 11008,
+          "sha256": "53bf0ffd1d6e923269ccd9fbd1b59cf51d8566c25169e83a99738c5b488fc254",
+          "latest": false
+        },
+        {
+          "version": "v2.8",
+          "samples": 9782,
+          "sha256": "511989f43f061bb32891f893812c311d98be8e7240a1ea1e0f558e56544a73e7",
+          "latest": true
+        }
+      ]
+    },
+    "models": {
+      "models_dir": "/home/dataset/whitesec-data/models",
+      "latest": "V27b",
+      "models": [
+        {
+          "name": "V15",
+          "checkpoint_sha256": "bfe04e7cacce6d8d83decf52301bf53f61e12b84a7e510824f11e441df5562d9",
+          "dataset_version": "v2.8",
+          "latest": false
+        },
+        {
+          "name": "V25",
+          "checkpoint_sha256": "d894aa36edc645be3998985bce2a9cd87bfe340f36df0a7f14fcb8b4ea6ffa57",
+          "dataset_version": "v2.8",
+          "latest": false
+        },
+        {
+          "name": "V25b",
+          "checkpoint_sha256": "0e576ef168a1d308080206af92a4b3ae00089c66db390d23511791fc0389cbb4",
+          "dataset_version": "v2.8",
+          "latest": false
+        },
+        {
+          "name": "V27",
+          "checkpoint_sha256": "e004dd370355933d8c2679e6bd5cceb3ab1181bc9b80b24dd2cb8c00c95414b0",
+          "dataset_version": "v2.8",
+          "latest": false
+        },
+        {
+          "name": "V27b",
+          "checkpoint_sha256": "6da4f04efc5e7278e28564e413f0281ce1f31b3b81ee6cdaf18d43bf854a9a6e",
+          "dataset_version": "v2.8",
+          "latest": true
+        },
+        {
+          "name": "V3",
+          "checkpoint_sha256": "5fc2ac0afda8fc810cf23bfcd4374e514ae72e54e91378d18e4260d352ebd50f",
+          "dataset_version": "v2.4",
+          "latest": false
+        },
+        {
+          "name": "V5",
+          "checkpoint_sha256": "ebce02d215ab65fcca3cc130019a5f425e703ddad86f6bd924ceb2efd5ff8e02",
+          "dataset_version": "v2.6",
+          "latest": false
+        },
+        {
+          "name": "v24_pair_e5",
+          "checkpoint_sha256": "336df0b29b91382fd89997f997e66cd6047f00c3b8f6dcee47cd954b5071cceb",
+          "dataset_version": "v2.4",
+          "latest": false
+        }
+      ]
+    }
+  },
+  "source_mode": "direct"
+}
